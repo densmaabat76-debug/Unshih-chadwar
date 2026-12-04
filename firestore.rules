@@ -1,0 +1,16 @@
+rules_version = '2';
+// «Унших өрөө» сайтын Firestore хамгаалалтын дүрэм.
+// Firebase Console → Firestore Database → Rules хэсэгт бүтнээр нь хуулж тавиад «Publish» дарна.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function okCol(c) { return c in ['groups', 'kids', 'assess', 'custom', 'log', 'cfg', 'msg', 'audio']; }
+    match /{col}/{id} {
+      allow read: if signedIn() && okCol(col);
+      allow create, update: if signedIn() && okCol(col)
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 900000;
+      allow delete: if signedIn() && okCol(col);
+    }
+  }
+}

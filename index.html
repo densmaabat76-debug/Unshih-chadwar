@@ -1,4 +1,38 @@
-<!doctype html><html lang="mn"><head><meta charset=utf8><script>/* Render, GitHub Pages зэрэг энгийн хостинг дээр ажиллуулах: Claude-ийн сан байхгүй үед мэдээллийг энэ төхөөрөмжид хадгална */window.claude=window.claude||{use:function(){return Promise.resolve(null)}};</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="mn"><head><meta charset=utf8><script>
+/* ===== FIREBASE ТОХИРГОО =====
+   Firebase-ийн firebaseConfig-оо доорх null-ийн оронд наана. Жишээ:
+   window.FIREBASE_CONFIG = {apiKey:"...",authDomain:"...",projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
+   null хэвээр байвал сайт мэдээллийг зөвхөн тухайн төхөөрөмжид хадгална. */
+window.FIREBASE_CONFIG = null;
+</script>
+<script>
+/* Firebase-ийг сайтын нийтийн сангийн (claude.use) оронд холбох адаптер */
+(function(){
+ var cfg=window.FIREBASE_CONFIG;
+ if(!cfg||!cfg.projectId){window.claude=window.claude||{use:function(){return Promise.resolve(null)}};return}
+ var V="10.12.2",FS=null,ready=null;
+ var load=function(s){return new Promise(function(r,j){var e=document.createElement("script");e.src="https://www.gstatic.com/firebasejs/"+V+"/"+s;e.onload=r;e.onerror=j;document.head.appendChild(e)})};
+ var init=function(){return ready||(ready=(async function(){
+  await load("firebase-app-compat.js");await load("firebase-auth-compat.js");await load("firebase-firestore-compat.js");
+  firebase.initializeApp(cfg);var fs=firebase.firestore();try{fs.settings({experimentalAutoDetectLongPolling:true})}catch(e){}
+  await firebase.auth().signInAnonymously();FS=fs;return fs})())};
+ /* Мэдээллийг JSON бичвэр болгож хадгална: Firestore массив доторх массивыг хүлээж авдаггүй тул */
+ var enc=function(v){return{j:JSON.stringify(v),t:Date.now()}};
+ var dec=function(d){var x=d.data();try{return x&&typeof x.j==="string"?JSON.parse(x.j):x}catch(e){return x}};
+ var wrapDoc=function(d){return{id:d.id,exists:d.exists,data:function(){return d.exists===false?undefined:dec(d)}}};
+ var db={
+  collection:function(c){return{onSnapshot:function(cb,er){return FS.collection(c).onSnapshot({includeMetadataChanges:true},function(s){cb({docs:s.docs.map(wrapDoc),metadata:{fromCache:s.metadata.fromCache}})},er||function(){})}}},
+  doc:function(p){return{set:function(v){return FS.doc(p).set(enc(v))},delete:function(){return FS.doc(p).delete()},get:function(){return FS.doc(p).get().then(wrapDoc)},onSnapshot:function(cb,er){return FS.doc(p).onSnapshot(function(d){cb(wrapDoc(d))},er||function(){})}}}
+ };
+ var user={
+  can:function(){return Promise.resolve(true)},canEdit:function(){return Promise.resolve(true)},
+  /* Ерөнхий (админ) нууц үг хараахан тохируулаагүй үед л эзэн гэж үзнэ */
+  isOwner:function(){return FS.doc("cfg/auth").get().then(function(d){return!d.exists}).catch(function(){return false})},
+  id:function(){return Promise.resolve(firebase.auth().currentUser.uid)}
+ };
+ window.claude={use:function(n){if(n!=="db"&&n!=="user")return Promise.resolve(null);return init().then(function(){return n==="db"?db:user}).catch(function(e){console.error("Firebase:",e);return null})}};
+})();
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Унших өрөө</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
