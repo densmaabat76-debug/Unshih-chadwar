@@ -1171,12 +1171,12 @@ const onData=()=>{let nw=null;const r=role();Object.keys(TH).forEach(id=>{const 
  if(H&&role()){if(H.id){if(document.getElementById("chw"))draw(H.id)}else list()}upd()};
 (async()=>{let db=null;try{db=window.claude&&claude.use?await claude.use("db"):null}catch(e){}if(!db){ST="off";onData();return}DBR=db;
  const tm=setTimeout(()=>{if(ST==="wait"){ST="slow";onData()}},10000);
- try{db.collection("msg").onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(tm);ST="ok"}const T={};sn.docs.forEach(d=>{const v=d.data()||{};T[typeof v.k==="string"?v.k:d.id]=v});TH=T;onData()},e=>{clearTimeout(tm);ST="off";onData()})}catch(e){clearTimeout(tm);ST="off";onData()}})();
+ try{db.collection("msg").onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(tm);ST="ok"}/* Хуучин (нэг бичлэгт олон мессеж) ба шинэ (мессеж бүр тусдаа) бичлэгийг нэгтгэнэ */const T={};sn.docs.forEach(d=>{const v=d.data()||{},k=typeof v.k==="string"?v.k:d.id,t=T[k]||(T[k]={k,m:[]});if(Array.isArray(v.m))t.m.push(...v.m)});Object.values(T).forEach(t=>{const u=new Set();t.m=t.m.filter(x=>{const z=(x&&x.at)+"|"+(x&&x.u||x&&x.f)+"|"+(x&&x.x);if(u.has(z))return false;u.add(z);return true}).sort((a,b)=>(+a.at||0)-(+b.at||0))});TH=T;onData()},e=>{clearTimeout(tm);ST="off";onData()})}catch(e){clearTimeout(tm);ST="off";onData()}})();
 const send=async(id,txt)=>{txt=String(txt||"").trim().slice(0,1000);if(!txt)return false;if(!okT(id))return false;
  if(!DBR){toast("Чат холбогдоогүй байна. Интернэтээ шалгаад хуудсыг дахин ачаална уу.");return false}
- const r=role(),kn=r==="p"&&isG(id)?pKids().filter(k=>k.group===gName(id)).map(k=>k.name).join(", "):"",me={f:r,u:meK(),n:r==="t"?String(AUTH.n||"Багш"):kn?"Эцэг эх ("+kn+")":"Эцэг эх"+(AUTH.m?" ("+AUTH.m+")":""),x:txt,at:Date.now()},ref=DBR.doc("msg/"+docId(id));
- try{const g=await ref.get(),v=g.exists?g.data()||{}:{},cur=Array.isArray(v.m)?v.m:[];await ref.set({k:id,m:cur.concat(me).slice(-300)});return true}
- catch(e){toast(e&&e.code==="quota_exceeded"?"Сан дүүрсэн тул мессеж хадгалагдсангүй.":"Мессеж илгээгдсэнгүй. Интернэтээ шалгаад дахин оролдоно уу.");return false}};
+ const r=role(),kn=r==="p"&&isG(id)?pKids().filter(k=>k.group===gName(id)).map(k=>k.name).join(", "):"",me={f:r,u:meK(),n:r==="t"?String(AUTH.n||"Багш"):kn?"Эцэг эх ("+kn+")":"Эцэг эх"+(AUTH.m?" ("+AUTH.m+")":""),x:txt,at:Date.now()},ref=DBR.doc("msg/"+docId(id)+"__"+me.at.toString(36)+Math.random().toString(36).slice(2,7));
+ try{const ok=await Promise.race([ref.set({k:id,m:[me]}).then(()=>true),new Promise(r=>setTimeout(()=>r("q"),4000))]);if(ok==="q")toast("📶 Сүлжээ удаан байна. Мессеж хүлээгдэж байгаа ба холболт сэргэхэд илгээгдэнэ.");return true}
+ catch(e){toast(e&&e.code==="quota_exceeded"?"Сан дүүрсэн тул мессеж хадгалагдсангүй.":e&&e.code==="permission-denied"?"Мессеж хадгалах эрх алга: Firebase-ийн Rules хэсэгт firestore.rules-ийг нийтэлсэн эсэхийг шалгана уу.":"Мессеж илгээгдсэнгүй. Интернэтээ шалгаад дахин оролдоно уу.");return false}};
 const list=()=>{const r=role(),K=kids(),G=myGroups().map(g=>({g,id:"g:"+g,u:unread("g:"+g),t:lastAt("g:"+g),z:msgs("g:"+g).slice(-1)[0]}));
  const L=K.map(k=>({k,u:unread(k.id),t:lastAt(k.id),z:msgs(k.id).slice(-1)[0]})).sort((a,b)=>b.u-a.u||b.t-a.t||a.k.name.localeCompare(b.k.name,"mn"));
  AP().innerHTML=`<a class="back" href="${r==="t"?"#/teacher":"#/parent"}">‹ ${r==="t"?"Багшийн булан":"Эцэг эхийн булан"}</a><h1>💬 ${r==="t"?"Эцэг эхтэй чат":"Багш, эцэг эхийн чат"}</h1><p class="mut">${r==="t"?"«Ангийн нийтийн чат»-д та болон ангийн бүх эцэг эх хамтдаа ярилцана. Доор сурагч бүрийн эцэг эхтэй тусад нь (хувийн) мессеж солилцоно.":"«Ангийн нийтийн чат»-д багш болон ангийн бусад эцэг эхтэй хамт ярилцана. Хүүхдийнхээ тухай багштай ганцаарчлан ярих бол доорх хувийн чатыг сонгоно."}</p>${stNote()}
@@ -1195,7 +1195,7 @@ V.chat=gate(["t","p"],a=>a?thread(decodeURIComponent(a)):list());
 const card=(h,href)=>{const d=document.createElement("a");d.id="chatcard";d.className="card chl";d.href=href;d.style.borderColor="var(--ac)";d.innerHTML=`<span class="ci">💬</span><span class="cn"><b>${h}</b><span class="cs"></span></span><span class="mut">→</span>`;return d};
 const T1=V.teacher;V.teacher=(...a)=>{T1(...a);if(role()!=="t")return;const h=AP().querySelector("h1");if(h&&!document.getElementById("chatcard")){h.after(card("Эцэг эхтэй чат","#/chat"));upd()}};
 const P1=V.parent;V.parent=(...a)=>{P1(...a);if(role()!=="p")return;const h=AP().querySelector("h1");if(h&&!document.getElementById("chatcard")){h.after(card("Багш, эцэг эхийн чат","#/chat"));upd()}};
-setInterval(upd,2000);upd();
+/* Хуудсыг шинэчлэхэд анги, сурагч хожуу ачаалагдвал чатыг дахин нээнэ */setInterval(()=>{const H=here();if(H&&H.id&&role()&&!document.getElementById("chw")&&okT(H.id))thread(H.id);upd()},1000);upd();
 if(/^#\/?(chat|teacher|parent)/.test(location.hash))route(true);
 })();
 </script>
