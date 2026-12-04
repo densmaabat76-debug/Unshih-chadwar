@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: unshikh-oroo
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
