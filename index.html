@@ -1141,52 +1141,60 @@ const okKid=k=>{if(!k)return false;const r=role();try{return r==="t"?myK(k):r===
 const kids=()=>{const r=role();try{return r==="p"?pKids():r==="t"?S.kids.filter(okKid):[]}catch(e){return[]}};
 const sid=id=>String(id).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,150)||"x";
 let TH={},DBR=null,ST="wait";
+/* Ангийн нийтийн чат: id = "g:<ангийн нэр>" (багш + тухайн ангийн бүх эцэг эх) */
+const isG=id=>String(id).slice(0,2)==="g:",gName=id=>String(id).slice(2);
+const myGroups=()=>{const r=role();try{return r==="t"?S.groups.filter(mineG).map(g=>g.name):r==="p"?[...new Set(pKids().map(k=>k.group))].filter(Boolean):[]}catch(e){return[]}};
+const okT=id=>isG(id)?myGroups().includes(gName(id)):okKid(S.kids.find(x=>x.id===id));
+const docId=id=>isG(id)?"grp_"+Array.from(gName(id)).map(c=>c.codePointAt(0).toString(36)).join("-").slice(0,140):sid(id);
+const meK=()=>role()+":"+(role()==="t"?String(AUTH.id||"admin"):String(AUTH.h||"").slice(0,16));
+const mine=x=>x.u?x.u===meK():x.f===role();
 const SK=()=>"uo-chat-"+role()+"-"+(role()==="t"?(AUTH.id||"admin"):String(AUTH.h||"").slice(0,16)),SC={};
 const seen=()=>{const k=SK();if(!SC[k]){try{SC[k]=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}if(!SC[k]||typeof SC[k]!=="object")SC[k]={}}return SC[k]};
 const keepS=()=>{try{localStorage.setItem(SK(),JSON.stringify(seen()))}catch(e){}};
 const msgs=id=>{const t=TH[id];return(t&&Array.isArray(t.m)?t.m:[]).filter(x=>x&&typeof x.x==="string")};
-const unread=id=>{const s=seen()[id]||0,r=role();return msgs(id).filter(x=>x.f!==r&&(+x.at||0)>s).length};
+const unread=id=>{const s=seen()[id]||0;return msgs(id).filter(x=>!mine(x)&&(+x.at||0)>s).length};
 const lastAt=id=>msgs(id).reduce((a,x)=>Math.max(a,+x.at||0),0);
 const markSeen=id=>{const t=lastAt(id),s=seen();if((s[id]||0)<t){s[id]=t;keepS()}};
 const tf=t=>{try{return new Date(t).toLocaleTimeString("mn-MN",{hour:"2-digit",minute:"2-digit"})}catch(e){return""}},df=t=>{try{return new Date(t).toLocaleDateString("mn-MN",{year:"numeric",month:"long",day:"numeric"})}catch(e){return""}};
 let AC=null;addEventListener("pointerdown",()=>{if(AC)return;try{const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}catch(e){}},{once:true});
 const ding=()=>{const c=AC;if(!c)return;try{if(c.state==="suspended")c.resume();const t=c.currentTime+.03;[[988,0],[1319,.14],[1568,.28]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.2,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.35);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.4)})}catch(e){}};
-const stNote=()=>ST==="off"?'<div class="card note">🔐 <b>Чат ачаалагдсангүй.</b> Сайтыг Messenger, Facebook дотор биш Chrome зэрэг хөтчөөр нээж, «Sign in» дарж Claude бүртгэлээр нэвтэрсний дараа дахин нээнэ үү.</div>':ST==="wait"?'<p class="mut">☁️ Чат ачаалж байна…</p>':ST==="slow"?'<p class="mut">☁️ Чат удаан ачаалж байна. Интернэтээ шалгана уу.</p>':"";
+const stNote=()=>ST==="off"?'<div class="card note">🔐 <b>Чат ачаалагдсангүй.</b> Интернэтээ шалгаад хуудсыг дахин ачаална уу. Messenger, Facebook дотроос биш Chrome зэрэг хөтчөөр нээвэл найдвартай.</div>':ST==="wait"?'<p class="mut">☁️ Чат ачаалж байна…</p>':ST==="slow"?'<p class="mut">☁️ Чат удаан ачаалж байна. Интернэтээ шалгана уу.</p>':"";
 const upd=()=>{const h=document.querySelector("header");let b=document.getElementById("chatb");
  if(!b&&h){b=document.createElement("button");b.id="chatb";b.className="chip bell";b.hidden=true;b.onclick=()=>{location.hash="#/chat"};h.insertBefore(b,document.getElementById("st")||null)}
- if(!b)return;if(!role()){b.hidden=true;return}b.hidden=false;let n=0;kids().forEach(k=>{n+=unread(k.id)});
+ if(!b)return;if(!role()){b.hidden=true;return}b.hidden=false;let n=0;kids().forEach(k=>{n+=unread(k.id)});myGroups().forEach(g=>{n+=unread("g:"+g)});
  b.innerHTML="💬"+(n?`<span class="bdg">${n>99?"99+":n}</span>`:"");b.classList.toggle("on",n>0);b.setAttribute("aria-label",n?"Чат: "+n+" шинэ мессеж":"Чат");b.title="Чат";
  const cc=document.getElementById("chatcard");if(cc){const s=cc.querySelector(".cs");if(s)s.textContent=n?n+" шинэ мессеж байна":"Шинэ мессеж алга"}};
 const here=()=>{const m=location.hash.match(/^#\/chat(?:\/(.+))?$/);return m?{id:m[1]?decodeURIComponent(m[1]):""}:null};
 let first=true;const LM={};
-const onData=()=>{let nw=null;const r=role();Object.keys(TH).forEach(id=>{const L=msgs(id),t=lastAt(id);if(!first&&t>(LM[id]||0)&&r){const x=L.find(y=>(+y.at||0)===t),k=S.kids.find(y=>y.id===id);if(x&&x.f!==r&&okKid(k))nw=[k,x]}LM[id]=t});first=false;
+const onData=()=>{let nw=null;const r=role();Object.keys(TH).forEach(id=>{const L=msgs(id),t=lastAt(id);if(!first&&t>(LM[id]||0)&&r){const x=L.find(y=>(+y.at||0)===t);if(x&&!mine(x)&&okT(id))nw=[{id,name:isG(id)?"👥 "+gName(id):(S.kids.find(y=>y.id===id)||{}).name||""},x]}LM[id]=t});first=false;
  const H=here();if(nw){const v=H&&H.id===nw[0].id;ding();if(!v)try{toast("💬 "+nw[0].name+": "+String(nw[1].n||"")+" — "+nw[1].x.slice(0,60))}catch(e){}}
  if(H&&role()){if(H.id){if(document.getElementById("chw"))draw(H.id)}else list()}upd()};
 (async()=>{let db=null;try{db=window.claude&&claude.use?await claude.use("db"):null}catch(e){}if(!db){ST="off";onData();return}DBR=db;
  const tm=setTimeout(()=>{if(ST==="wait"){ST="slow";onData()}},10000);
  try{db.collection("msg").onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(tm);ST="ok"}const T={};sn.docs.forEach(d=>{const v=d.data()||{};T[typeof v.k==="string"?v.k:d.id]=v});TH=T;onData()},e=>{clearTimeout(tm);ST="off";onData()})}catch(e){clearTimeout(tm);ST="off";onData()}})();
-const send=async(id,txt)=>{txt=String(txt||"").trim().slice(0,1000);if(!txt)return false;const k=S.kids.find(x=>x.id===id);if(!okKid(k))return false;
- if(!DBR){toast("Чат холбогдоогүй байна. Сайтыг Claude-д нэвтэрч нээнэ үү.");return false}
- const r=role(),me={f:r,n:r==="t"?String(AUTH.n||"Багш"):"Эцэг эх"+(AUTH.m?" ("+AUTH.m+")":""),x:txt,at:Date.now()},ref=DBR.doc("msg/"+sid(id));
+const send=async(id,txt)=>{txt=String(txt||"").trim().slice(0,1000);if(!txt)return false;if(!okT(id))return false;
+ if(!DBR){toast("Чат холбогдоогүй байна. Интернэтээ шалгаад хуудсыг дахин ачаална уу.");return false}
+ const r=role(),kn=r==="p"&&isG(id)?pKids().filter(k=>k.group===gName(id)).map(k=>k.name).join(", "):"",me={f:r,u:meK(),n:r==="t"?String(AUTH.n||"Багш"):kn?"Эцэг эх ("+kn+")":"Эцэг эх"+(AUTH.m?" ("+AUTH.m+")":""),x:txt,at:Date.now()},ref=DBR.doc("msg/"+docId(id));
  try{const g=await ref.get(),v=g.exists?g.data()||{}:{},cur=Array.isArray(v.m)?v.m:[];await ref.set({k:id,m:cur.concat(me).slice(-300)});return true}
- catch(e){toast(e&&e.code==="quota_exceeded"?"Сан дүүрсэн тул мессеж хадгалагдсангүй.":"Мессеж илгээгдсэнгүй. Сайтыг ашиглах (Contributor) эрх танд байгаа эсэх, интернэтээ шалгана уу.");return false}};
-const list=()=>{const r=role(),K=kids();if(r==="p"&&K.length===1){location.replace("#/chat/"+encodeURIComponent(K[0].id));return}
+ catch(e){toast(e&&e.code==="quota_exceeded"?"Сан дүүрсэн тул мессеж хадгалагдсангүй.":"Мессеж илгээгдсэнгүй. Интернэтээ шалгаад дахин оролдоно уу.");return false}};
+const list=()=>{const r=role(),K=kids(),G=myGroups().map(g=>({g,id:"g:"+g,u:unread("g:"+g),t:lastAt("g:"+g),z:msgs("g:"+g).slice(-1)[0]}));
  const L=K.map(k=>({k,u:unread(k.id),t:lastAt(k.id),z:msgs(k.id).slice(-1)[0]})).sort((a,b)=>b.u-a.u||b.t-a.t||a.k.name.localeCompare(b.k.name,"mn"));
- AP().innerHTML=`<a class="back" href="${r==="t"?"#/teacher":"#/parent"}">‹ ${r==="t"?"Багшийн булан":"Эцэг эхийн булан"}</a><h1>💬 ${r==="t"?"Эцэг эхтэй чат":"Багштай чат"}</h1><p class="mut">${r==="t"?"Сурагч бүрийн эцэг эхтэй тусад нь мессеж солилцоно. Нэг сурагчийн бүх эцэг эх нэг чатад байна.":"Хүүхдийнхээ багштай мессеж солилцоно."}</p>${stNote()}
+ AP().innerHTML=`<a class="back" href="${r==="t"?"#/teacher":"#/parent"}">‹ ${r==="t"?"Багшийн булан":"Эцэг эхийн булан"}</a><h1>💬 ${r==="t"?"Эцэг эхтэй чат":"Багш, эцэг эхийн чат"}</h1><p class="mut">${r==="t"?"«Ангийн нийтийн чат»-д та болон ангийн бүх эцэг эх хамтдаа ярилцана. Доор сурагч бүрийн эцэг эхтэй тусад нь (хувийн) мессеж солилцоно.":"«Ангийн нийтийн чат»-д багш болон ангийн бусад эцэг эхтэй хамт ярилцана. Хүүхдийнхээ тухай багштай ганцаарчлан ярих бол доорх хувийн чатыг сонгоно."}</p>${stNote()}
+${G.length?`<h3>👥 Ангийн нийтийн чат</h3>`+G.map(o=>`<a class="card chl${o.u?" new":""}" href="#/chat/${encodeURIComponent(o.id)}"><span class="ci">👥</span><span class="cn"><b>${esc(o.g)}</b> <span class="tag">багш + бүх эцэг эх</span><span class="cs">${o.z?esc(String(o.z.n||""))+": "+esc(o.z.x):"Мессеж алга. Эхний мессежээ бичээрэй."}</span></span>${o.u?`<span class="bnw">${o.u}</span>`:""}<span class="mut">${o.t?tf(o.t):""}</span></a>`).join("")+`<h3>🔒 Хувийн чат${r==="t"?" (сурагч бүрээр)":" (багштай)"}</h3>`:""}
 ${L.map(o=>`<a class="card chl${o.u?" new":""}" href="#/chat/${encodeURIComponent(o.k.id)}"><span class="ci">🧒</span><span class="cn"><b>${esc(o.k.name)}</b> <span class="tag">${esc(o.k.group)}</span><span class="cs">${o.z?esc(String(o.z.n||""))+": "+esc(o.z.x):r==="t"&&!(o.k.parents||[]).length?"Эцэг эхийн дугаар нэмэгдээгүй — эцэг эх нэвтэрч чадахгүй":"Мессеж алга. Эхний мессежээ бичээрэй."}</span></span>${o.u?`<span class="bnw">${o.u}</span>`:""}<span class="mut">${o.t?tf(o.t):""}</span></a>`).join("")||`<p class="mut">${r==="t"?"Танд одоогоор сурагч алга.":"Таны дугаартай холбогдсон хүүхэд олдсонгүй."}</p>`}
 <div class="card note">🔒 Чатад хүүхдийн уншлага, суралцах талаар бичнэ үү. Хаяг, банкны данс, эрүүл мэндийн зэрэг хувийн нууц мэдээлэл бүү бичээрэй.</div>`;upd()};
 const draw=id=>{const w=document.getElementById("chw");if(!w)return;const r=role(),L=msgs(id);let dd="";
- w.innerHTML=L.length?L.map(x=>{const d=df(+x.at||0),sep=d!==dd?(dd=d,`<span class="chday">${esc(d)}</span>`):"";return sep+`<div class="chm${x.f===r?" me":""}"><small>${esc(String(x.n||(x.f==="t"?"Багш":"Эцэг эх")))} · ${tf(+x.at||0)}</small>${esc(x.x)}</div>`}).join(""):`<p class="mut" style="margin:auto;text-align:center">Мессеж алга байна.<br>${r==="t"?"Эцэг эхэд анхны мессежээ бичээрэй.":"Багшдаа анхны мессежээ бичээрэй."}</p>`;
+ w.innerHTML=L.length?L.map(x=>{const d=df(+x.at||0),sep=d!==dd?(dd=d,`<span class="chday">${esc(d)}</span>`):"";return sep+`<div class="chm${mine(x)?" me":""}"><small>${esc(String(x.n||(x.f==="t"?"Багш":"Эцэг эх")))} · ${tf(+x.at||0)}</small>${esc(x.x)}</div>`}).join(""):`<p class="mut" style="margin:auto;text-align:center">Мессеж алга байна.<br>${isG(id)?"Ангийнхандаа анхны мессежээ бичээрэй.":r==="t"?"Эцэг эхэд анхны мессежээ бичээрэй.":"Багшдаа анхны мессежээ бичээрэй."}</p>`;
  w.scrollTop=w.scrollHeight;markSeen(id);upd()};
-const thread=id=>{const k=S.kids.find(x=>x.id===id);if(!okKid(k))return list();const r=role();
- AP().innerHTML=`<a class="back" href="#/chat">‹ ${r==="t"?"Бүх чат":"Чат"}</a><h1>💬 ${esc(k.name)}</h1><p class="mut">${esc(k.group)} · ${r==="t"?"эцэг эхтэй чат"+((k.parents||[]).length?" ("+k.parents.length+" эцэг эх)":" — эцэг эхийн дугаар нэмэгдээгүй"):"багштай чат"}</p>${stNote()}${LIVE&&!LOGW?'<div class="card note" style="border-color:var(--bad)">👁 <b>Энэ Claude бүртгэл сайтад зөвхөн харах эрхтэй</b> тул мессеж илгээгдэхгүй. Сайтын эзэн таныг «Хуваалцах» (Share) цэснээс урих шаардлагатай.</div>':""}<div class="chw" id="chw"></div><div class="chin"><textarea id="cht" rows="2" maxlength="1000" placeholder="Мессеж бичих…" aria-label="Мессеж"></textarea><button class="btn" id="chs">Илгээх ➤</button></div><p class="mut" style="font-size:.85rem">Enter — илгээх · Shift+Enter — шинэ мөр. 🔒 Хувийн нууц мэдээлэл (хаяг, данс, эрүүл мэнд) бүү бичээрэй.</p>`;
+const thread=id=>{if(!okT(id))return list();const r=role(),g=isG(id),k=g?null:S.kids.find(x=>x.id===id),np=g?S.kids.filter(x=>x.group===gName(id)).reduce((a,x)=>a+(x.parents||[]).length,0):0;
+ AP().innerHTML=`<a class="back" href="#/chat">‹ Бүх чат</a><h1>💬 ${g?"👥 "+esc(gName(id)):esc(k.name)}</h1><p class="mut">${g?"Ангийн нийтийн чат · багш болон ангийн бүх эцэг эх ("+np+" эцэг эх) уншина":esc(k.group)+" · "+(r==="t"?"эцэг эхтэй хувийн чат"+((k.parents||[]).length?" ("+k.parents.length+" эцэг эх)":" — эцэг эхийн дугаар нэмэгдээгүй"):"багштай хувийн чат")}</p>${stNote()}${LIVE&&!LOGW?'<div class="card note" style="border-color:var(--bad)">👁 <b>Энэ төхөөрөмж зөвхөн харах горимд байна</b> тул мессеж илгээгдэхгүй. Хуудсыг дахин ачаална уу.</div>':""}${g?'<div class="card note">👥 Энэ чатыг ангийн <b>бүх эцэг эх</b> харна. Нэг хүүхдийн тухай хувийн асуудлыг багштай хувийн чатаар бичнэ үү.</div>':""}<div class="chw" id="chw"></div><div class="chin"><textarea id="cht" rows="2" maxlength="1000" placeholder="Мессеж бичих…" aria-label="Мессеж"></textarea><button class="btn" id="chs">Илгээх ➤</button></div><p class="mut" style="font-size:.85rem">Enter — илгээх · Shift+Enter — шинэ мөр. 🔒 Хувийн нууц мэдээлэл (хаяг, данс, эрүүл мэнд) бүү бичээрэй.</p>`;
  draw(id);const ta=document.getElementById("cht"),bt=document.getElementById("chs");
  const go=async()=>{if(bt.disabled)return;const v=ta.value;if(!v.trim())return;bt.disabled=true;bt.textContent="⏳";const ok=await send(id,v);bt.disabled=false;bt.textContent="Илгээх ➤";if(ok){ta.value="";ta.focus()}};
  bt.onclick=go;ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}}};
 V.chat=gate(["t","p"],a=>a?thread(decodeURIComponent(a)):list());
 const card=(h,href)=>{const d=document.createElement("a");d.id="chatcard";d.className="card chl";d.href=href;d.style.borderColor="var(--ac)";d.innerHTML=`<span class="ci">💬</span><span class="cn"><b>${h}</b><span class="cs"></span></span><span class="mut">→</span>`;return d};
 const T1=V.teacher;V.teacher=(...a)=>{T1(...a);if(role()!=="t")return;const h=AP().querySelector("h1");if(h&&!document.getElementById("chatcard")){h.after(card("Эцэг эхтэй чат","#/chat"));upd()}};
-const P1=V.parent;V.parent=(...a)=>{P1(...a);if(role()!=="p")return;const h=AP().querySelector("h1");if(h&&!document.getElementById("chatcard")){h.after(card("Багштай чатлах","#/chat"));upd()}};
+const P1=V.parent;V.parent=(...a)=>{P1(...a);if(role()!=="p")return;const h=AP().querySelector("h1");if(h&&!document.getElementById("chatcard")){h.after(card("Багш, эцэг эхийн чат","#/chat"));upd()}};
 setInterval(upd,2000);upd();
 if(/^#\/?(chat|teacher|parent)/.test(location.hash))route(true);
 })();
