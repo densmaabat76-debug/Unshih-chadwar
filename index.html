@@ -2673,4 +2673,17 @@ function netInfo(t,h){const ok=/Нийтийн сан|Од хадгалагда�
 (()=>{const n=document.getElementById("net");if(!n)return;const f=()=>{const t=n.textContent||"",ok=/Нийтийн сан|Од хадгалагдана|Холбогдож байна/.test(t);n.hidden=ok;n.style.display=ok?"none":"";if(!ok){n.style.borderColor="var(--bad)"}};
 new MutationObserver(f).observe(n,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["title"]});f()})();
 </script>
+<script>
+/* ===== ТҮР ХААСАН: сонсох дасгал, ярьдаг үлгэр, дуут унших (🔊) бүх хэсэг =====
+   Буцааж нээх бол NO_VOICE=false болгоно. */
+window.NO_VOICE=true;
+(()=>{if(!window.NO_VOICE)return;
+ try{["listen","tales"].forEach(k=>{const i=TILES.findIndex(x=>x[0]===k);if(i>=0)TILES.splice(i,1)});CATS.forEach(c=>{c[2]=c[2].filter(k=>k!=="listen"&&k!=="tales");if(/Сонсох/.test(c[0]))c[0]="❓ Уншаад ойлгох"});const sb=TILES.find(x=>x[0]==="sbook");if(sb)sb[3]="Зураг нь хөдөлдөг ном"}catch(e){}
+ ["listen","tales","tale"].forEach(k=>{if(V[k])V[k]=()=>{location.hash="#/"}});
+ try{if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak=()=>{}}}catch(e){}
+ const st=document.createElement("style");st.textContent="#plw,[data-say],#sbr,#sba,.vch,a[href^='#/listen'],a[href^='#/tales'],a[href^='#/tale/']{display:none!important}";document.head.append(st);
+ const hide=()=>document.querySelectorAll("#app button,#app a.btn").forEach(b=>{if(!b.dataset.nv&&/🔊|Уншиж өгөх|▶ Сонсох|Сонсгох/.test(b.textContent||"")){b.dataset.nv=1;b.style.display="none"}});
+ new MutationObserver(hide).observe(document.getElementById("app"),{childList:true,subtree:true});hide();
+ if(/^#\/?(listen|tales|tale|home|$)/.test(location.hash)||!location.hash)route(true)})();
+</script>
 </body></html>
