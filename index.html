@@ -4,6 +4,9 @@
    window.FIREBASE_CONFIG = {apiKey:"...",authDomain:"...",projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
    null хэвээр байвал сайт мэдээллийг зөвхөн тухайн төхөөрөмжид хадгална. */
 window.FIREBASE_CONFIG = {apiKey:"AIzaSyCBvdJYspKgXIQ7BP-VHZSBNPkw1ZZKr4c",authDomain:"unshikh-oroo.firebaseapp.com",projectId:"unshikh-oroo",storageBucket:"unshikh-oroo.firebasestorage.app",messagingSenderId:"759195311611",appId:"1:759195311611:web:f4af78ab2f5585b1343f5e"};
+/* ===== ХИЙМЭЛ ОЮУН (Firebase AI Logic → Gemini) =====
+   recaptchaKey: Firebase App Check-ийн reCAPTCHA сайтын түлхүүр (Enterprise эсвэл v3). Хоосон бол App Check-гүй ажиллана. */
+window.AI_CONFIG = {recaptchaKey:"",recaptchaType:"enterprise",models:["gemini-3.8-flash","gemini-3.5-flash-lite"]};
 </script>
 <script>
 /* Firebase-ийг сайтын нийтийн сангийн (claude.use) оронд холбох адаптер */
@@ -2032,6 +2035,134 @@ app.innerHTML=`<a class="back" href="#/teacher">‹ Багшийн булан</a
 if(/^#\/?(prog|teacher)/.test(location.hash))route(true)}catch(e){console.error(e)}
 </script>
 <script>
+/* ===== Бэлэн ээлжит хичээлийн төлөвлөгөө: хичээлийн төрлөөр (эх унших, бичих, дүрэм, ярих…) загварчилж бөглөнө =====
+   Сэдэв, эхийн нэр, нэгжийн зорилтыг тухайн хичээлээс авна. Багш шалгаж, ангидаа тохируулж засна. */
+window.UO_READY=(topic,unit,grade)=>{
+const T=String(topic||"").trim(),lo=T.toLowerCase(),q=(T.match(/["“«„]([^"”»“]+)["”»“]/)||[])[1]||"";
+const X=q?"«"+q.trim()+"»":"";
+const has=re=>re.test(lo);
+let k="read";
+if(has(/юу сурсан|бүлэг сэдвийн үнэлгээ|өөрийгөө үнэл|үнэлгээн дээр|юу хийх вэ/))k="review";
+else if(has(/бие даалт/))k="self";
+else if(has(/бататгал|бататга/)&&!has(/дүрэм/))k="cons";
+else if(has(/дүрд тогло|дүрийн тоглолт|төлөөлөн|жүжиг/)&&!has(/бич/))k="drama";
+else if(X||has(/эх дээр|эхийг|үлгэрийг|шүлгийг|өгүүллэгийг| дээр ярилц| дээр ажилла/))k="text";
+else if(has(/засан|засаж|сайжруул|хяна/))k="edit";
+else if(has(/төлөвл/))k="plan";
+else if(has(/дүрэм|зөв бич|цэг|таслал|үсэг|гийгүүлэгч|эгшиг|оноосон нэр|ойролцоо|эсрэг утга|хэлц|холбоос|асуух үг|найруулга|хэллэг|залгавар|үгийн сан/))k="lang";
+else if(has(/бич|зохио/))k="write";
+else if(has(/сонс/))k="listen";
+else if(has(/ярилц|хэлэлц|ярих|ярьц|ярья|танилцуул|илтгэ|асуулт/))k="speak";
+const TT="«"+T+"»",U=unit?"«"+unit+"»":"";
+const D={
+review:{goal:`${U||"Нэгж хичээл"}-ээр эзэмшсэн мэдлэг, чадвараа нэгтгэн дүгнэж, өөрийгөө болон бусдыг шалгуурын дагуу үнэлэх.`,meth:"Оюуны зураглал, бие даасан даалгавар, өөрийн ба хосын үнэлгээ",mat:"Нэгжийн эхүүд, даалгаврын хуудас, үнэлгээний шалгуурын хуудас",
+ r:[["Нэгжээр юу сурснаа санаж, «Би … чаддаг боллоо» гэж хосдоо хэлнэ.","Нэгжийн гол ойлголтуудыг самбарт оюуны зураглалаар сануулна.","Аман хариулт"],
+ ["Нэгжийн зорилтод тулгуурласан даалгаврыг бие даан гүйцэтгэнэ: эх уншиж асуултад хариулах, богино эх бичих.","Даалгаврын хуудас тарааж, шалгуурыг танилцуулна. Сурагч бүрийн гүйцэтгэлийг ажиглаж тэмдэглэнэ.","Шалгуурын дагуу 1–4 оноо"],
+ ["Өөрийн үнэлгээний хуудсыг бөглөж, цаашид юуг сайжруулахаа бичнэ.","Нийтлэг алдааг хэлэлцэж, сурагч бүрийн ахицыг онцолж урамшуулна.","Өөрийн үнэлгээ"]],hw:"Нэгжийн хамгийн дуртай эхээ гэрийнхэндээ уншиж өгөөд, юу сурснаа ярьж өгөх."},
+self:{goal:"Нэгжээр эзэмшсэн чадвараа бие даан хэрэглэж, даалгаврыг шалгуурын дагуу гүйцэтгэх.",meth:"Бие даасан ажил, ажиглалт, шалгуурт үнэлгээ",mat:"Бие даалтын даалгаврын хуудас, эх",
+ r:[["Даалгаврын зааврыг уншиж, юу хийхээ өөрийн үгээр хэлнэ.","Бие даалтын зорилго, шалгуур, хугацааг тайлбарлана.","Заавар ойлгосон эсэх"],
+ ["Эхийг уншиж, асуултад хариулж, даалгаврыг бие даан гүйцэтгэнэ.","Ажиглаж, тусламж хэрэгтэй сурагчид чиглүүлэх асуулт тавина (хариултыг хэлэхгүй).","Гүйцэтгэлийн оноо (1–4)"],
+ ["Ажлаа шалгаж, алдаагаа засаад хураалгана. Хамгийн хэцүү байсан хэсгээ хэлнэ.","Ажлыг хурааж, дараагийн хичээлд эргэх санал өгнө.","Өөрийн үнэлгээ"]],hw:"Бие даалтад хэцүү санагдсан хэсгээ дахин уншиж давтах."},
+cons:{goal:`${TT} сэдвээр өмнө сурсан мэдлэг, чадвараа бататгаж, алдаагүй хэрэглэх.`,meth:"Давтлага, тоглоомын дасгал, хосын ажил",mat:"Ажлын хуудас, «Унших өрөө» сайтын Бататгал тоглоом",
+ r:[["Өмнөх хичээлээр сурснаа жишээгээр санана.","Богино асуулт, жишээгээр өмнөх мэдлэгийг сэргээнэ.","Аман хариулт"],
+ ["Хосоор болон ганцаараа бататгах дасгал ажиллаж, бие биеэ шалгана. «Унших өрөө»-ний тоглоомоор давтана.","Түвшинчилсэн дасгал (энгийн → хүнд) өгч, нийтлэг алдааг тэмдэглэнэ.","Дасгалын гүйцэтгэл"],
+ ["Хамгийн их алддаг жишээгээ бичиж, зөвөөр засна.","Нийтлэг алдааг тайлбарлаж, дүгнэнэ.","Гарах хуудас"]],hw:"«Унших өрөө» сайтын холбогдох тоглоом, дасгалаар 10 минут давтах."},
+drama:{goal:`${X?X+" эхийн":"Эхийн"} баатруудын дуу хоолой, сэтгэл хөдлөлийг илэрхийлэн төлөөлөн уншиж, дүрд тоглох.`,meth:"Загвар уншлага, төлөөлөн унших, бүлгийн дүрд тоглолт",mat:"Эх, баатруудын нэрийн карт, энгийн хувцас хэрэглэл",
+ r:[["Баатруудыг нэрлэж, тус бүр ямар дуу хоолойтой байж болохыг таамаглана.","Эхийн баатруудыг танилцуулж, өөр өөр дуу хоолойгоор жишээ уншиж өгнө.","Таамаглал"],
+ ["Бүлгээрээ дүр хуваарилж, баатрын хэлсэн үгийг аялга, хурд, өнгөө тохируулан төлөөлөн уншина. Дараа нь дүрд тоглож үзүүлнэ.","Бүлгүүдийг тойрч, аялга, зогсоо, сэтгэл хөдлөлийн илэрхийлэлд зөвлөгөө өгнө.","Уран уншлагын шалгуур"],
+ ["Бусад бүлгийн тоглолтыг «2 од, 1 хүсэл»-ээр үнэлнэ.","Тоглолтуудыг дүгнэж, баатрын зан чанар хэрхэн илэрснийг ярилцуулна.","Хосын үнэлгээ"]],hw:"Дуртай баатрынхаа хэлсэн үгийг гэрийнхэндээ дүрээр нь уншиж өгөх."},
+text:{goal:`${X?X+" эхийг":"Эхийг"} ойлгож уншаад, гол санаа, баатар, үйл явдлын талаар ярилцаж, уншсандаа үндэслэн санал бодлоо илэрхийлэх.`,meth:"Таамаглах, хосоор унших, асуулт-хариулт (шууд ба далд), бүлгийн ярилцлага",mat:`${X||"Эх"}, шинэ үгийн карт, асуултын карт`,
+ r:[["Гарчиг, зургийг ажиглаж эхийн агуулгыг таамаглана.",`${X||"Эхийн"} гарчиг, зургийг үзүүлж, «Юуны тухай байх бол?» гэж асууна.`,"Таамаглал"],
+ ["Эхийг эхлээд чимээгүй, дараа нь хосоороо чангаар уншина. Шинэ үгийн утгыг эхээс тааж, «Хэн? Юу? Хаана? Яагаад?» асуултад хариулна. Бүлгээрээ гол санааг тодорхойлно.","Жишээ уншлага хийж, шинэ үгийг тайлбарлана. Шууд болон далд утгатай асуултаар ярилцлагыг чиглүүлнэ.","Асуултын хариулт, ажиглалт"],
+ ["Эхийн гол санааг нэг өгүүлбэрээр бичиж, баатрын талаар өөрийн бодлоо хуваалцана.","Хэдэн сурагчийн бичсэнийг сонсож урамшуулна, гол санааг нэгтгэн дүгнэнэ.","Гарах хуудас"]],hw:`${X?X+" эхийг":"Эхийг"} гэрийнхэндээ уншиж өгөөд, дуртай хэсгээ зурж ирэх.`},
+edit:{goal:"Бичсэн эхээ шалгуурын дагуу хянаж, алдааг засан, санаагаа сайжруулах.",meth:"Шалгах хуудас, хосын хяналт, загвар засвар",mat:"Сурагчдын бичсэн эх, засварын шалгах хуудас, өнгийн харандаа",
+ r:[["Засварын шалгах хуудасны асуултыг уншиж танилцана.","Нэг жишээ эхийг самбар дээр хамтдаа засаж загварчилна.","Аман хариулт"],
+ ["Эхээ шалгах хуудсаар хянаж, зөв бичгийн, найруулгын алдааг өнгөөр тэмдэглэн засна. Хосоороо солилцож санал өгнө.","Сурагч бүрт засах арга зааж, сайн жишээг онцолно.","Шалгах хуудас"],
+ ["Засварласан эхээ цэвэрлэж бичээд, юуг сайжруулснаа хэлнэ.","Сайжирсан жишээг ангид уншиж урамшуулна.","Өөрийн үнэлгээ"]],hw:"Засварласан эхээ гэрийнхэндээ уншиж өгөх."},
+plan:{goal:`${TT}: бичих гэж буй эхийнхээ зорилго, бүтцийг тодорхойлж, санаагаа төлөвлөх.`,meth:"Оюуны зураглал, загвар эх, төлөвлөгөөний хүснэгт",mat:"Загвар эх, төлөвлөгөөний хуудас",
+ r:[["Загвар эхийг уншиж, эхлэл, гол, төгсгөлийг олно.","Загвар эх үзүүлж, бүтцийг тодруулна.","Аман хариулт"],
+ ["Сэдвээ сонгож, санаагаа оюуны зураглалаар цуглуулаад төлөвлөгөөний хүснэгтэд эхлэл, гол, төгсгөлөөр байрлуулна.","Төлөвлөгөөний хүснэгтийг тайлбарлаж, санаа олоход туслах асуулт тавина.","Төлөвлөгөөний хуудас"],
+ ["Төлөвлөгөөгөө хосдоо танилцуулж санал авна.","Хэдэн жишээг сонсож, дараагийн хичээлд бичих ажлыг товлоно.","Хосын санал"]],hw:"Төлөвлөгөөндөө 2 шинэ санаа нэмж ирэх."},
+lang:{goal:`${TT} сэдвийн хэлний мэдлэгийг ойлгож, жишээн дээр зөв хэрэглэх.`,meth:"Ажиглах-нээх, жишээгээр дүрэм гаргах, дасгал, тоглоом",mat:"Жишээ өгүүлбэрийн карт, дасгалын хуудас, «Унших өрөө» Дүрмийн тоглоом",
+ r:[["Жишээ өгүүлбэрүүдийг уншиж, ялгаатай, адил зүйлийг ажиглана.","Сэдэвт тохирох жишээг самбарт бичиж, ажиглах асуулт тавина.","Ажиглалт"],
+ ["Жишээнээс дүрмийг өөрсдөө гаргаж хэлнэ. Дасгал ажиллаж, эхээс тухайн хэлний нэгжийг олж тэмдэглэнэ.","Дүрмийг нэгтгэн тайлбарлаж, түвшинчилсэн дасгал өгнө.","Дасгалын гүйцэтгэл"],
+ ["Сурсан дүрмээ хэрэглэн 2–3 өгүүлбэр зохиож бичнэ.","Алдааг хамтдаа засаж, дүгнэнэ.","Гарах хуудас"]],hw:"Сурсан дүрмээ ашиглан 3 өгүүлбэр бичиж ирэх."},
+write:{goal:`${TT} сэдвээр бүтцийн дагуу санаагаа цэгцтэй, ойлгомжтой, алдаагүй бичих.`,meth:"Загвар эх, оюуны зураглал, бие даан бичих, хосын санал",mat:"Загвар эх, бичих шалгуурын хуудас",
+ r:[["Загвар эхийг уншиж, бүтэц, онцлогийг нь олно.","Бичих зорилго, уншигчийг тодорхойлж, загвар эх үзүүлнэ.","Аман хариулт"],
+ ["Санаагаа цуглуулж, төлөвлөгөөний дагуу эхээ бичнэ. Үг, өгүүлбэрээ зөв сонгоход анхаарна.","Бичих шалгуурыг танилцуулж, сурагч бүрт чиглүүлэх зөвлөгөө өгнө.","Бичих шалгуурын хуудас"],
+ ["Хосоороо бичсэнээ уншиж, «2 од, 1 хүсэл» санал өгнө.","Хэдэн бүтээлийг ангид уншуулж урамшуулна.","Хосын үнэлгээ"]],hw:"Бичсэн эхээ дуусгаж, гэрийнхэндээ уншиж өгөх."},
+listen:{goal:`${TT}: сонссон эхийн агуулгыг ойлгож, асуултад хариулж, гол санааг ярих.`,meth:"Идэвхтэй сонсох, тэмдэглэл хөтлөх, асуулт-хариулт",mat:"Аудио эсвэл багшийн уншлага, «Унших өрөө» Сонсох дасгал",
+ r:[["Сонсох зорилгоо мэдэж, юу сонсохоо таамаглана.","Сонсохоос өмнөх асуулт тавьж, анхаарах зүйлийг хэлнэ.","Таамаглал"],
+ ["Эхийг 2 удаа сонсож, гол үгийг тэмдэглэнэ. Асуултад хариулж, үйл явдлыг дараалуулна.","Эхийг уншиж/тоглуулж, ойлголт шалгах асуулт тавина.","Асуултын хариулт"],
+ ["Сонссоноо өөрийн үгээр товч ярина.","Гол санааг нэгтгэж дүгнэнэ.","Аман үнэлгээ"]],hw:"Гэрийнхнээсээ богино түүх сонсоод, маргааш ангид ярьж өгөх."},
+speak:{goal:`${TT}: санаа бодлоо цэгцтэй, ойлгомжтой илэрхийлж ярих, бусдыг сонсож хариу өгөх.`,meth:"Хос, бүлгийн ярилцлага, хэлэлцүүлэг, танилцуулга",mat:"Ярилцлагын асуултын карт, туслах үг хэллэгийн жагсаалт",
+ r:[["Сэдвийн талаар мэддэг зүйлээ хосдоо хэлнэ.","Сэдвийг танилцуулж, ярилцах дүрмийг (ээлжлэн ярих, сонсох) сануулна.","Аман хариулт"],
+ ["Асуултын картын дагуу бүлгээрээ ярилцаж, санаагаа шалтгаантай илэрхийлнэ. Бүлгийн санааг нэгтгэж танилцуулна.","Ярилцлагыг чиглүүлж, «Яагаад гэвэл…» гэж шалтгаанаа хэлэхийг дэмжинэ.","Ярих шалгуур, ажиглалт"],
+ ["Бусдын санаанаас сайн санагдсаныг хэлж, өөрийгөө үнэлнэ.","Сайн ярьсан жишээг онцолж дүгнэнэ.","Өөрийн үнэлгээ"]],hw:"Сэдвийн талаар гэрийнхэнтэйгээ ярилцаж, нэг сонирхолтой санаа авчрах."},
+read:{goal:`${TT}: эхийг зөв, аялгуутай уншиж, утгыг ойлгон, уншсанаа өөрийн үгээр илэрхийлэх.`,meth:"Таамаглах, загвар уншлага, хосоор унших, асуулт-хариулт",mat:"Сурах бичиг/эх, шинэ үгийн карт, «Унших өрөө» Унших эх",
+ r:[["Сэдэв, гарчгаас эхийн агуулгыг таамаглана.","Сэдвийг танилцуулж, өмнөх мэдлэгийг сэргээх асуулт тавина.","Таамаглал"],
+ ["Эхийг чимээгүй уншиж, дараа нь хосоороо ээлжлэн чангаар уншина. Шинэ үгийн утгыг олж, асуултад хариулна.","Загвар уншлага хийж, ойлголт шалгах асуултаар чиглүүлнэ. Уншлагын хурд, алдааг ажиглана.","Уншлагын ажиглалт, асуултын хариулт"],
+ ["Уншсанаа 2–3 өгүүлбэрээр дахин ярина. Өөрийгөө үнэлнэ.","Гол санааг нэгтгэж, сайн уншсан сурагчдыг урамшуулна.","Өөрийн үнэлгээ"]],hw:"Эхийг гэрийнхэндээ чангаар уншиж өгөх (1 минутын уншлага хэмжих)."}};
+const d=D[k],st=["Эхлэл","Өрнөл","Төгсгөл"],tm=["5 мин","25 мин","10 мин"];
+return{kind:k,goal:d.goal,mat:d.mat,meth:d.meth,rows:d.r.map((x,i)=>[st[i],x[0],x[1],tm[i],x[2]]),hw:d.hw,diff:"Уншихад бэрхшээлтэй сурагчид богино эх, зурагтай карт, загвар өгүүлбэр өгнө. Хурдан гүйцэтгэсэн сурагчид нэмэлт асуулт, бүтээлч даалгавар өгнө."}};
+</script>
+<script>
+/* ===== Хиймэл оюун (Firebase AI Logic → Gemini): сэдэв сонгоход хөтөлбөр, төлөвлөгөөг автоматаар боловсруулна =====
+   Тохиргоо: дээд хэсгийн window.AI_CONFIG. Firebase console → AI Logic асаасан байх ёстой. */
+(()=>{
+let MP=null;
+const C=()=>window.AI_CONFIG||{};
+const load=()=>{if(MP)return MP;MP=(async()=>{const cfg=window.FIREBASE_CONFIG;if(!cfg||!cfg.projectId)throw Object.assign(new Error("Firebase тохиргоо алга"),{uo:"nocfg"});
+ const m=await import("./fbai.js");const app=m.getApps().find(a=>a.name==="uo-ai")||m.initializeApp(cfg,"uo-ai");
+ const k=C().recaptchaKey;if(k){try{m.initializeAppCheck(app,{provider:C().recaptchaType==="v3"?new m.ReCaptchaV3Provider(k):new m.ReCaptchaEnterpriseProvider(k),isTokenAutoRefreshEnabled:true})}catch(e){}}
+ return{m,ai:m.getAI(app,{backend:new m.GoogleAIBackend()})}})();MP.catch(()=>{MP=null});return MP};
+const ask=async prompt=>{const {m,ai}=await load();const L=C().models||["gemini-3.8-flash","gemini-3.5-flash-lite"];let last=null;
+ for(const name of L){try{const md=m.getGenerativeModel(ai,{model:name,generationConfig:{responseMimeType:"application/json",temperature:.6}});const r=await md.generateContent(prompt);const t=r.response.text();
+  const j=JSON.parse(t.replace(/^```(?:json)?\s*|\s*```$/g,""));return j}catch(e){last=e;const s=String(e&&e.message||e);if(!/404|not found|unsupported|is not available|NOT_FOUND/i.test(s))break}}throw last};
+const why=e=>{const s=String(e&&e.message||e||"");
+ if(e&&e.uo==="nocfg")return"Firebase холбогдоогүй байна.";
+ if(/app.?check|recaptcha|attestation|unauthenticated|401/i.test(s))return"App Check (reCAPTCHA) тохируулаагүй байна. Сайтын эзэн reCAPTCHA түлхүүрийг AI_CONFIG-д оруулна.";
+ if(/403|permission|api.*(not|has not).*(enabled|used)|SERVICE_DISABLED|firebasevertexai|firebaseml/i.test(s))return"Firebase console дээр «AI Logic»-ийг асаагаагүй байна.";
+ if(/429|quota|resource.?exhausted/i.test(s))return"Өнөөдрийн үнэгүй хязгаар дууссан байна. Түр хүлээгээд дахин оролдоно уу.";
+ if(/JSON|Unexpected token/i.test(s))return"Хариу буруу бүтэцтэй ирлээ. Дахин дарна уу.";
+ if(/network|fetch|Failed to/i.test(s))return"Интернэт холболтоо шалгана уу.";return"Хиймэл оюун хариу өгсөнгүй: "+s.slice(0,120)};
+const base=f=>`Та Монгол Улсын ерөнхий боловсролын сургуулийн бага ангийн Монгол хэлний туршлагатай багш, арга зүйч. Бүх бичвэрийг зөв бичгийн дүрмийн дагуу, уран цэвэр монгол хэлээр бич. ${f.grade||"Бага анги"}-ийн сурагчдын нас, түвшинд тохируул. Сурагч төвтэй, идэвхтэй сургалтын арга хэрэглэж, унших чадвар, уншаад ойлгох чадварыг онцол. Ерөнхий бус, тухайн сэдэвт яг тохирсон, багш шууд хэрэглэх боломжтой тодорхой үйл ажиллагаа бич. Зөвхөн JSON буцаа.`;
+const S=s=>String(s==null?"":s).trim();
+const fillers={
+lesson:async d=>{const f=d.f;const j=await ask(`${base(f)}
+Ээлжит хичээлийн төлөвлөгөө (40 минут) боловсруул.
+Нэгж хичээл: ${S(f.unit)||"-"}
+Ээлжит хичээлийн сэдэв: ${S(f.topic)}
+Суралцахуйн зорилт: ${S(f.obj)||"-"}
+Суралцахуйн үр дүнгийн шалгуур: ${S(f.crit)||"-"}
+JSON бүтэц: {"goal":"ээлжит хичээлийн зорилго (1-2 өгүүлбэр)","mat":"хэрэглэгдэхүүн","meth":"арга зүй","rows":[{"stage":"Эхлэл","student":"сурагчийн үйл ажиллагаа","teacher":"багшийн үйл ажиллагаа","time":"5 мин","eval":"үнэлгээ"}],"hw":"гэрийн даалгавар","diff":"ялгаатай сурагчидтай ажиллах"}
+rows-д Эхлэл, Өрнөл (шаардлагатай бол 2-3 алхам болгон хуваа), Төгсгөл үе шатуудыг оруул, нийт хугацаа 40 минут.`);
+ if(!S(f.goal))f.goal=S(j.goal);if(!S(f.mat))f.mat=S(j.mat);if(!S(f.meth))f.meth=S(j.meth);
+ if(Array.isArray(j.rows)&&j.rows.length)d.rows=j.rows.map(r=>[S(r.stage),S(r.student),S(r.teacher),S(r.time),S(r.eval)]);
+ d.f2=d.f2||{};if(!S(d.f2.hw))d.f2.hw=S(j.hw);if(!S(d.f2.diff))d.f2.diff=S(j.diff);d.sv=1},
+unit:async d=>{const f=d.f,given=(d.rows||[]).filter(r=>S(r[1])),n=Math.max(given.length,parseInt(f.hours)||0)||6;const j=await ask(`${base(f)}
+Нэгж хичээлийн хөтөлбөр боловсруул.
+Нэгж хичээл: ${S(f.unit)}
+Нийт цаг: ${n}
+Суралцахуйн үр дүн: ${S(f.res)||"-"}
+Суралцахуйн зорилт: ${S(f.obj)||"-"}
+Үнэлгээний шалгуур: ${S(f.crit)||"-"}
+${given.length?"Ээлжит хичээлийн сэдвүүд (дарааллаар нь, өөрчлөхгүй):\n"+given.map((r,i)=>(i+1)+". "+S(r[1])).join("\n"):"Ээлжит хичээлийн сэдвүүдийг өөрөө "+n+" хичээлээр дараалуулан гарга."}
+JSON бүтэц: {"res":"суралцахуйн үр дүн","obj":"суралцахуйн зорилт","crit":"үнэлгээний шалгуур (мөр бүрт нэг)","mat":"хэрэглэгдэхүүн, эх сурвалж","int":"хичээл хоорондын уялдаа","lessons":[{"topic":"сэдэв","obj":"тухайн хичээлийн зорилт","act":"сургалтын үйл ажиллагаа","hours":1,"eval":"үнэлгээ"}]}
+lessons-ийн тоо ${given.length||n} байна.`);
+ ["res","obj","crit","mat","int"].forEach(k=>{if(!S(f[k]))f[k]=S(j[k])});
+ const L=Array.isArray(j.lessons)?j.lessons:[];if(L.length)d.rows=(given.length?given:L).map((r,i)=>{const x=L[i]||{};return[String(i+1),given.length?S(r[1]):S(x.topic),S(x.obj),S(x.act),String(x.hours||1),S(x.eval)]})},
+year:async d=>{const f=d.f,given=(d.rows||[]).filter(r=>S(r[1]));const j=await ask(`${base(f)}
+Монгол хэлний хичээлийн жилийн хөтөлбөр боловсруул (4 улирал, 9-р сараас 6-р сар).
+Анги: ${S(f.grade)}  Цаг: ${S(f.hours)||"долоо хоногт 6 цаг"}
+${given.length?"Нэгж хичээлүүд (өөрчлөхгүй, зорилт, цаг, үнэлгээг нь бөглө):\n"+given.map((r,i)=>(i+1)+". "+S(r[0])+" — "+S(r[1])).join("\n"):"Нэгж хичээлүүдийг 10-14 нэгжээр гарга."}
+JSON бүтэц: {"goal":"хичээлийн зорилго","out":"хүлээгдэж буй үр дүн","units":[{"term":"I улирал (9-10 сар)","unit":"нэгж хичээл","obj":"суралцахуйн зорилт","hours":12,"eval":"үнэлгээ"}]}`);
+ if(!S(f.goal))f.goal=S(j.goal);if(!S(f.out))f.out=S(j.out);const U=Array.isArray(j.units)?j.units:[];
+ if(U.length)d.rows=(given.length?given:U).map((r,i)=>{const x=U[i]||{};return given.length?[S(r[0])||S(x.term),S(r[1]),S(r[2])||S(x.obj),S(r[3])||String(x.hours||""),S(r[4])||S(x.eval)]:[S(x.term),S(x.unit),S(x.obj),String(x.hours||""),S(x.eval)]})}};
+window.UO_AI={fill:async d=>{const fn=fillers[d.type];if(!fn)throw new Error("type");return fn(d)},why};
+})();
+</script>
+<script>
 /* ===== Багшийн булан → Төлөвлөлт: жилийн хөтөлбөр, нэгж хөтөлбөр, ээлжит хичээлийн төлөвлөгөө =====
    Багш бүрийн төлөвлөгөө «msg» цуглуулгад k:"pl:doc" бичлэгээр хадгалагдана (pl__<багш>__<id>).
    Word (.doc) болон PDF/хэвлэх хэлбэрээр татаж авна. */
@@ -2112,7 +2243,9 @@ let CUR=null;
 const list=()=>{const L=mine();
  AP().innerHTML=sty+`<a class="back" href="#/teacher">‹ Багшийн булан</a><h1>🗂️ Хөтөлбөр, төлөвлөгөө боловсруулах</h1><p class="mut">Монгол хэлний хичээлийн жилийн хөтөлбөр, нэгж хөтөлбөр, ээлжит хичээлийн төлөвлөгөөгөө энд бөглөж хадгалаад <b>Word</b> эсвэл <b>PDF</b> хэлбэрээр татаж авна. «Жишээгээр бөглөх» товч нь эхлэл болох жишээ оруулна. Албан ёсны сургалтын хөтөлбөртэй тулгаж засна уу.</p>${!DBR&&ST!=="wait"?'<div class="card note">💾 Нийтийн сантай холбогдоогүй тул зөвхөн энэ төхөөрөмжид хадгалагдана.</div>':""}
  <div class="card"><h3>➕ Шинээр боловсруулах</h3><div class="plt">${Object.entries(TY).map(([k,t])=>`<button class="btn" data-new="${k}">${t.ic} ${t.n}</button>`).join("")}</div></div>
+ <div class="card"><h3>🤖 Сэдэв бичээд хиймэл оюунаар бэлдэх</h3><div class="row"><select id="qat"><option value="lesson">📄 Ээлжит хичээл</option><option value="unit">🧩 Нэгж хичээл</option></select><select id="qag">${[1,2,3,4,5].map(i=>`<option${i===4?" selected":""}>${i}-р анги</option>`).join("")}</select></div><input id="qas" placeholder="Сэдэв (жишээ: «Туулай ба яст мэлхий» үлгэрийг ойлгож унших)" style="width:100%"><button class="btn" id="qago">🤖 Боловсруулах</button></div>
  <h3>Миний боловсруулсан (${L.length})</h3>${L.map(d=>`<div class="card"><div class="row"><b>${TY[d.type].ic} ${ex(d.name||TY[d.type].n)}</b><span class="tag">${TY[d.type].n}</span>${d.f&&d.f.grade?`<span class="mut">${ex(d.f.grade)}</span>`:""}</div><div class="row"><a class="btn alt" href="#/plan/${encodeURIComponent(d.id)}">✏️ Засах</a><button class="btn alt" data-w="${d._id}">📥 Word</button><button class="btn alt" data-p="${d._id}">🖨️ PDF / хэвлэх</button><button class="btn alt" data-c="${d._id}">📑 Хуулбар</button><button class="btn alt" data-x="${d._id}">🗑</button></div></div>`).join("")||'<p class="mut">Одоогоор хадгалсан баримт алга.</p>'}`;
+ $("#qago").onclick=()=>{const tp=$("#qat").value,s0=$("#qas").value.trim();if(!s0)return toast("Сэдвээ бичнэ үү.");const d=blank(tp);d.f.grade=$("#qag").value;if(tp==="lesson")d.f.topic=s0;else d.f.unit=s0;d.name=d.f.grade+" — "+s0;if(tp==="unit")d.rows=[];CUR=d;window._aiGo=1;location.hash="#/plan/new"};
  AP().querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{CUR=blank(b.dataset.new);location.hash="#/plan/new"});
  AP().querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>dlWord(norm(PL[b.dataset.w])));
  AP().querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>prn(norm(PL[b.dataset.p])));
@@ -2123,7 +2256,7 @@ const collect=()=>{const d=CUR,t=TY[d.type];d.name=$("#pn").value.trim();t.f.for
 const edit=()=>{const d=CUR,t=TY[d.type];
  AP().innerHTML=sty+`<a class="back" href="#/plan">‹ Хөтөлбөр, төлөвлөгөө</a><h1>${t.ic} ${t.n}</h1>
  <div class="card plf"><label>Баримтын нэр (жагсаалтад харагдана)</label><input id="pn" value="${ex(d.name)}" placeholder="Жишээ: 3-р анги — жилийн хөтөлбөр 2026-2027"><div class="plg">${t.f.filter(x=>!x[2]).map(([k,l])=>`<div><label>${l}</label><input id="pf_${k}" value="${ex(d.f[k])}"></div>`).join("")}</div>${t.f.filter(x=>x[2]).map(([k,l])=>`<label>${l}</label><textarea id="pf_${k}" rows="3">${ex(d.f[k])}</textarea>`).join("")}</div>
- <div class="row"><button class="btn alt" id="psm">✨ Жишээгээр бөглөх</button></div>
+ <div class="row"><button class="btn" id="pai">🤖 Хиймэл оюунаар боловсруулах</button><button class="btn alt" id="psm">✨ Жишээгээр бөглөх</button></div><p class="mut" id="paim" style="margin:0">${d.type==="lesson"?"«Ээлжит хичээлийн сэдэв»":d.type==="unit"?"«Нэгж хичээлийн нэр»":"«Анги»"}-ийг бөглөөд дарна. Хоосон талбаруудыг бөглөж, хүснэгтийг шинээр боловсруулна.</p>
  <h3>${d.type==="lesson"?"Хичээлийн явц":d.type==="unit"?"Ээлжит хичээлүүд":"Нэгж хичээлүүд"}</h3><div id="prs">${(d.rows||[]).map((r,j)=>rowH(t,r,j)).join("")}</div><button class="btn alt" id="pad">➕ Мөр нэмэх</button>
  ${(t.f2||[]).length?`<div class="card plf">${t.f2.map(([k,l])=>`<label>${l}</label><textarea id="pf2_${k}" rows="3">${ex((d.f2||{})[k])}</textarea>`).join("")}</div>`:""}
  <div class="card row" style="position:sticky;bottom:8px;z-index:3"><button class="btn" id="psv">💾 Хадгалах</button><button class="btn alt" id="pwd">📥 Word татах</button><button class="btn alt" id="ppr">🖨️ PDF / хэвлэх</button></div>`;
@@ -2132,11 +2265,14 @@ const edit=()=>{const d=CUR,t=TY[d.type];
  $("#psm").onclick=()=>{collect();const go=()=>{const s=SAMPLE[d.type](d.f.grade);Object.keys(s.f).forEach(k=>{if(!String(d.f[k]||"").trim())d.f[k]=s.f[k]});d.rows=s.rows.map(r=>r.slice());if(s.f2)Object.keys(s.f2).forEach(k=>{if(!String(d.f2[k]||"").trim())d.f2[k]=s.f2[k]});if(!d.name)d.name=(d.f.grade?d.f.grade+" — ":"")+t.n;edit();toast("Жишээ оруулсан. Ангидаа тохируулж засаарай.")};
   const has=d.rows.some(r=>r.some((x,i)=>String(x).trim()&&!(d.type==="lesson"&&(i===0||i===3))&&!(d.type==="unit"&&(i===0||i===4))));has?ask("Хүснэгтийн мөрүүдийг жишээгээр солих уу?").then(y=>y&&go()):go()};
  const sv=async()=>{collect();d.up=Date.now();d.sv=1;d.k="pl:doc";d.tid=me();const ok=await put("pl__"+sid(me())+"__"+d.id,JSON.parse(JSON.stringify(d)));if(ok){toast("💾 Хадгалагдлаа.");if(location.hash==="#/plan/new")history.replaceState(null,"","#/plan/"+encodeURIComponent(d.id))}return ok};
+ $("#pai").onclick=async()=>{collect();const need=d.type==="lesson"?d.f.topic:d.type==="unit"?d.f.unit:d.f.grade;if(!String(need||"").trim())return toast(d.type==="lesson"?"Эхлээд ээлжит хичээлийн сэдвээ бичнэ үү.":d.type==="unit"?"Эхлээд нэгж хичээлийн нэрээ бичнэ үү.":"Эхлээд ангиа бичнэ үү.");if(!window.UO_AI)return toast("Хиймэл оюун ачаалагдаагүй байна.");
+  const b=$("#pai");b.disabled=true;b.textContent="⏳ Боловсруулж байна… (10-40 сек)";try{await UO_AI.fill(d);if(!d.name)d.name=(d.f.grade?d.f.grade+" — ":"")+(d.f.topic||d.f.unit||t.n);edit();toast("🤖 Бэлэн боллоо. Шалгаж, ангидаа тохируулж засаад хадгална уу.")}catch(e){b.disabled=false;b.textContent="🤖 Хиймэл оюунаар боловсруулах";const m=$("#paim");const w=UO_AI.why(e);if(m)m.innerHTML="⚠️ "+esc(w);toast(w)}};
+ if(window._aiGo){window._aiGo=0;setTimeout(()=>{const b=$("#pai");if(b)b.click()},60)}
  $("#psv").onclick=sv;$("#pwd").onclick=async()=>{await sv();dlWord(d)};$("#ppr").onclick=async()=>{await sv();prn(d)}};
 const rowH=(t,r,j)=>`<div class="plr"><div class="rh"><b>${j+1}.</b><span><button class="btn alt sm" data-up="${j}" title="Дээш">↑</button> <button class="btn alt sm" data-rm="${j}" title="Устгах">✕</button></span></div><div class="plg">${t.c.map((c,i)=>`<div${i===2||i===3&&t.c.length>5?' style="grid-column:1/-1"':""}><label>${c}</label><textarea data-ci="${i}" rows="${/зорилт|үйл ажиллагаа/i.test(c)?3:1}">${ex(r[i])}</textarea></div>`).join("")}</div></div>`;
 const wireRows=()=>{const d=CUR;AP().querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{collect();d.rows.splice(+b.dataset.rm,1);if(!d.rows.length)d.rows=TY[d.type].rows();edit()});
  AP().querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const j=+b.dataset.up;if(!j)return;collect();[d.rows[j-1],d.rows[j]]=[d.rows[j],d.rows[j-1]];edit()})};
-window.UO_PLAN={dlWord,prn,open:d=>{d.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);d.f2=d.f2||{};d.sv=1;if(!d.f.teacher&&AUTH&&AUTH.n)d.f.teacher=String(AUTH.n);CUR=d;location.hash="#/plan/new"}};
+window.UO_PLAN={dlWord,prn,openAI:d=>{window._aiGo=1;UO_PLAN.open(d)},open:d=>{d.id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);d.f2=d.f2||{};d.sv=1;if(!d.f.teacher&&AUTH&&AUTH.n)d.f.teacher=String(AUTH.n);CUR=d;location.hash="#/plan/new"}};
 V.plan=gate(["t"],a=>{if(a==="new"){if(!CUR){location.hash="#/plan";return}return edit()}if(a){const id=decodeURIComponent(a),d=mine().find(x=>x.id===id);if(!d){if(ST==="wait")AP().innerHTML='<p class="mut">☁️ Ачаалж байна…</p>';else location.hash="#/plan";return}if(!CUR||CUR.id!==id)CUR=JSON.parse(JSON.stringify(d));return edit()}CUR=null;list()});
 /* Багшийн буланд холбоос */
 const T4=V.teacher;V.teacher=(...a)=>{T4(...a);if(!AUTH||AUTH.r!=="t")return;const h=AP().querySelector("h1");if(h&&!document.getElementById("plancard")){const d=document.createElement("a");d.id="plancard";d.className="card chl";d.href="#/plan";d.style.borderColor="var(--ac)";d.innerHTML='<span class="ci">🗂️</span><span class="cn"><b>Хөтөлбөр, төлөвлөгөө боловсруулах</b><span class="cs">Жилийн хөтөлбөр, нэгж хөтөлбөр, ээлжит хичээл · Word, PDF татах</span></span><span class="mut">→</span>';const pc=document.getElementById("progcard");(pc||h).after(d)}};
@@ -2160,20 +2296,21 @@ const YR=()=>{try{const v=localStorage.getItem("uo-prog-year");if(v&&/^\d{4}-\d{
 const YRS=()=>{const y=+Y0().slice(0,4),a=[];for(let i=y-2;i<=y+2;i++)a.push(i+"-"+(i+1));const c=YR();if(!a.includes(c))a.push(c);return a.sort()};
 const yearDoc=(g,qs)=>{const B=BANK[g];return{type:"year",name:G(g)+" — Монгол хэл — "+(qs.length>1?"жилийн хөтөлбөр":qs[0].q),f:{school:B.school,grade:G(g),teacher:tn(),year:YR(),hours:qs.reduce((a,q)=>a+q.u.reduce((b,u)=>b+(+u.h||0),0),0)+" цаг",goal:"",out:""},rows:[].concat(...qs.map(q=>q.u.map(u=>[q.q,u.u,u.obj,String(u.h),u.crit])))}};
 const unitDoc=(g,q,u)=>{const B=BANK[g];return{type:"unit",name:G(g)+" — "+u.u,f:{year:YR(),school:B.school,grade:G(g),teacher:tn(),unit:(u.b&&u.b!==u.u?u.b+" / ":"")+u.u,hours:u.h+" цаг",dates:q.q+(u.l[0]&&u.l[0][2]?" ("+u.l[0][2]+"-"+u.l[u.l.length-1][2]+")":""),res:u.res,obj:u.obj,crit:u.crit,mat:"",int:""},rows:u.l.map(l=>[l[0],l[1],"","","1",""])}};
-const lessonDoc=(g,q,u,l)=>{const B=BANK[g];return{type:"lesson",name:G(g)+" — "+l[0]+". "+l[1],f:{year:YR(),school:B.school,grade:G(g),teacher:tn(),date:l[2]||"",unit:u.u,topic:l[1],obj:u.obj,crit:u.crit,goal:"",mat:"",meth:""},rows:[["Эхлэл","","","5 мин",""],["Өрнөл","","","25 мин",""],["Төгсгөл","","","10 мин",""]],f2:{hw:"",diff:"",refl:""}}};
+const lessonDoc=(g,q,u,l)=>{const B=BANK[g];return{type:"lesson",name:G(g)+" — "+l[0]+". "+l[1],f:{year:YR(),school:B.school,grade:G(g),teacher:tn(),date:l[2]||"",unit:u.u,topic:l[1],obj:u.obj,crit:u.crit,goal:"",mat:"",meth:""},rows:[["Эхлэл","","","5 мин",""],["Өрнөл","","","25 мин",""],["Төгсгөл","","","10 мин",""]],f2:{hw:"",diff:"",refl:""},sv:1}};
+const readyDoc=(g,q,u,l)=>{const d=lessonDoc(g,q,u,l),r=window.UO_READY?UO_READY(l[1],u.u,G(g)):null;if(r){d.f.goal=r.goal;d.f.mat=r.mat;d.f.meth=r.meth;d.rows=r.rows;d.f2.hw=r.hw;d.f2.diff=r.diff}return d};
 const P=()=>window.UO_PLAN;
 const card=g=>{const B=BANK[g];
  if(!B)return`<div class="card" id="bank"><h3>📚 ${G(g)}: бэлэн хөтөлбөр</h3><p class="mut">Энэ ангийн бэлэн хөтөлбөр одоогоор оруулаагүй байна. «Багшийн булан» → «🗂️ Хөтөлбөр, төлөвлөгөө боловсруулах» хэсэгт өөрөө боловсруулж болно.</p></div>`;
  const qi=Math.min(window._pq||0,B.q.length-1),q=B.q[qi],nh=q.u.reduce((a,u)=>a+(+u.h||0),0);
  return`<style>.bk .ul{border:2px solid var(--line);border-radius:14px;margin:10px 0;background:var(--card)}.bk .ul>summary{padding:10px 14px;cursor:pointer;font-weight:800}.bk .ub{padding:0 14px 12px}.bk .ls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed var(--line)}.bk .ls .lt{flex:1 1 220px}.bk .btn.sm{padding:4px 10px;font-size:.85rem}.bk .tx{white-space:pre-line;font-size:.95rem;margin:4px 0 8px}</style>
- <div class="card bk" id="bank"><h3>📚 ${G(g)}: бэлэн хөтөлбөр (${B.school})</h3><div class="row"><label for="pyr"><b>🗓️ Хичээлийн жил:</b></label><select id="pyr">${YRS().map(y=>`<option${y===YR()?" selected":""}>${y}</option>`).join("")}</select><span class="mut">Татах баримтад энэ жил бичигдэнэ.</span></div><p class="mut">Улирлаа сонгоод нэгж хичээлийн хөтөлбөр, ээлжит хичээлийн төлөвлөгөөгөө <b>Word</b> эсвэл <b>PDF</b>-ээр татна. «✏️ Засах» дарвал өөрийн хувилбараа бөглөж хадгална.</p>
+ <div class="card bk" id="bank"><h3>📚 ${G(g)}: бэлэн хөтөлбөр (${B.school})</h3><div class="row"><label for="pyr"><b>🗓️ Хичээлийн жил:</b></label><select id="pyr">${YRS().map(y=>`<option${y===YR()?" selected":""}>${y}</option>`).join("")}</select><span class="mut">Татах баримтад энэ жил бичигдэнэ.</span></div><p class="mut">Улирлаа сонгоод нэгж хичээлийн хөтөлбөр, ээлжит хичээлийн төлөвлөгөөгөө <b>Word</b> эсвэл <b>PDF</b>-ээр татна. Ээлжит хичээл бүр <b>бэлэн бөглөгдсөн</b> төлөвлөгөөтэй. «✏️» дарж өөрийн хувилбараа засаж хадгална, «🤖» дарвал хиймэл оюун тухайн сэдвээр шинээр боловсруулна.</p>
  <div class="row">${B.q.map((x,i)=>`<button class="btn${i===qi?"":" alt"}" data-q="${i}">${ex(x.q)}</button>`).join("")}</div>
  <div class="row"><button class="btn alt" data-yw="q">📥 ${ex(q.q.replace("улирал","улирлын"))} хөтөлбөр (Word)</button><button class="btn alt" data-yw="y">📥 Жилийн хөтөлбөр (Word)</button><button class="btn alt" data-yp="q">🖨️ ${ex(q.q)} PDF</button></div>
  <p class="mut">${q.u.length} нэгж хичээл · ${q.u.reduce((a,u)=>a+u.l.length,0)} ээлжит хичээл · ${nh} цаг</p>
  ${q.u.map((u,ui)=>`${u.b&&(!ui||q.u[ui-1].b!==u.b)?`<h4 style="margin:16px 0 4px">📘 Бүлэг сэдэв: ${ex(u.b)}</h4>`:""}<details class="ul"${window._pu===qi+"_"+ui?" open":""} data-ui="${ui}"><summary>🧩 ${ex(u.u)} <span class="tag">${u.h} цаг</span></summary><div class="ub">
  ${u.res?`<b>Суралцахуйн үр дүн</b><div class="tx">${ex(u.res)}</div>`:""}${u.obj?`<b>Суралцахуйн зорилт</b><div class="tx">${ex(u.obj)}</div>`:""}${u.crit?`<b>Үр дүнгийн шалгуур</b><div class="tx">${ex(u.crit)}</div>`:""}
- <div class="row"><button class="btn sm" data-uw="${ui}">📥 Нэгж хөтөлбөр (Word)</button><button class="btn alt sm" data-up="${ui}">🖨️ PDF</button><button class="btn alt sm" data-ue="${ui}">✏️ Засах</button></div>
- <b>Ээлжит хичээлүүд</b>${u.l.map((l,li)=>`<div class="ls"><span class="lt"><b>${ex(l[0])}.</b> ${ex(l[1])}${l[2]?` <span class="mut">(${ex(l[2])})</span>`:""}</span><button class="btn alt sm" data-lw="${ui}_${li}">📥 Word</button><button class="btn alt sm" data-lp="${ui}_${li}">🖨️</button><button class="btn alt sm" data-le="${ui}_${li}">✏️</button></div>`).join("")}
+ <div class="row"><button class="btn sm" data-uw="${ui}">📥 Нэгж хөтөлбөр (Word)</button><button class="btn alt sm" data-up="${ui}">🖨️ PDF</button><button class="btn alt sm" data-ue="${ui}">✏️ Засах</button><button class="btn alt sm" data-ua="${ui}">🤖 Хиймэл оюунаар</button></div>
+ <b>Ээлжит хичээлүүд</b>${u.l.map((l,li)=>`<div class="ls"><span class="lt"><b>${ex(l[0])}.</b> ${ex(l[1])}${l[2]?` <span class="mut">(${ex(l[2])})</span>`:""}</span><button class="btn alt sm" data-lw="${ui}_${li}">📥 Word</button><button class="btn alt sm" data-lp="${ui}_${li}">🖨️</button><button class="btn alt sm" data-le="${ui}_${li}" title="Засах">✏️</button><button class="btn alt sm" data-la="${ui}_${li}" title="Хиймэл оюунаар боловсруулах">🤖</button></div>`).join("")}
  </div></details>`).join("")}</div>`};
 const wire=g=>{const app=document.getElementById("app"),B=BANK[g];if(!B)return;const qi=Math.min(window._pq||0,B.q.length-1),q=B.q[qi];
  const on=(sel,f)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{if(!P())return toast("Түр хүлээгээд дахин оролдоно уу.");f(b)});
@@ -2185,7 +2322,8 @@ const wire=g=>{const app=document.getElementById("app"),B=BANK[g];if(!B)return;c
  on("#bank [data-uw]",b=>P().dlWord(unitDoc(g,q,q.u[+b.dataset.uw])));
  on("#bank [data-up]",b=>P().prn(unitDoc(g,q,q.u[+b.dataset.up])));
  on("#bank [data-ue]",b=>P().open(unitDoc(g,q,q.u[+b.dataset.ue])));
- const L=v=>{const [a,c]=v.split("_").map(Number),u=q.u[a];return lessonDoc(g,q,u,u.l[c])};
+ const L=v=>{const [a,c]=v.split("_").map(Number),u=q.u[a];return readyDoc(g,q,u,u.l[c])};
+ on("#bank [data-ua]",b=>P().openAI(unitDoc(g,q,q.u[+b.dataset.ua])));on("#bank [data-la]",b=>{const [a,c]=b.dataset.la.split("_").map(Number),u=q.u[a];P().openAI(lessonDoc(g,q,u,u.l[c]))});
  on("#bank [data-lw]",b=>P().dlWord(L(b.dataset.lw)));on("#bank [data-lp]",b=>P().prn(L(b.dataset.lp)));on("#bank [data-le]",b=>P().open(L(b.dataset.le)))};
 const P0=V.prog;V.prog=a=>{P0(a);const g=window._pg||1,app=document.getElementById("app"),r=app.querySelector(".row");if(!r||app.querySelector("#bank"))return;r.insertAdjacentHTML("afterend",card(g));wire(g)};
 if(/^#\/?prog/.test(location.hash))route(true);
