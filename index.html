@@ -2180,6 +2180,7 @@ const ask=async prompt=>{const {m,ai}=await load();const L=C().models||["gemini-
   const j=JSON.parse(t.replace(/^```(?:json)?\s*|\s*```$/g,""));return j}catch(e){last=e;const s=String(e&&e.message||e);if(!/404|not found|unsupported|is not available|NOT_FOUND/i.test(s))break}}throw last};
 const why=e=>{const s=String(e&&e.message||e||"");
  if(e&&e.uo==="nocfg")return"Firebase холбогдоогүй байна.";
+ if(/free tier is not available|billing/i.test(s))return"Энэ төсөлд Gemini-ийн үнэгүй хязгаар нээгдээгүй байна. Firebase төслийг Blaze (төлбөртэй) төлөвлөгөөнд шилжүүлэх шаардлагатай.";
  if(/app.?check|recaptcha|attestation|unauthenticated|401/i.test(s))return"App Check (reCAPTCHA) тохируулаагүй байна. Сайтын эзэн reCAPTCHA түлхүүрийг AI_CONFIG-д оруулна.";
  if(/403|permission|api.*(not|has not).*(enabled|used)|SERVICE_DISABLED|firebasevertexai|firebaseml/i.test(s))return"Firebase console дээр «AI Logic»-ийг асаагаагүй байна.";
  if(/429|quota|resource.?exhausted/i.test(s))return"Өнөөдрийн үнэгүй хязгаар дууссан байна. Түр хүлээгээд дахин оролдоно уу.";
