@@ -1806,6 +1806,98 @@ const I2=V.idiom;V.idiom=f=>{I2(f);document.querySelectorAll("#app .egt").forEac
 if(/^#\/?idiom/.test(location.hash))route(true)}}catch(e){}
 </script>
 <script>
+/* ===== Гэрийн даалгавар: багш өгнө → сурагч илгээнэ → багш үнэлнэ → эцэг эх харна =====
+   Firebase-ийн дүрмийг өөрчлөхгүйн тулд «msg» цуглуулгад k:"hw:a|s|r" гэсэн тусдаа бичлэгээр хадгална.
+   hwA__<даалгавар>          — багшийн өгсөн даалгавар
+   hwS__<даалгавар>__<сурагч> — сурагчийн илгээсэн хариулт
+   hwR__<даалгавар>__<сурагч> — багшийн үнэлгээ */
+(()=>{
+const AP=()=>document.getElementById("app");
+const sid=x=>String(x).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,120)||"x";
+const LK="uo-hw-local";let DBR=null,ST="wait",HW={};
+const loc=()=>{try{return JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){return{}}};
+const put=async(id,v)=>{if(DBR){try{await Promise.race([DBR.doc("msg/"+id).set(v),new Promise(r=>setTimeout(r,4000))]);return true}catch(e){toast(e&&e.code==="quota_exceeded"?"Сан дүүрсэн тул хадгалагдсангүй.":"Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.");return false}}
+ const L=loc();L[id]=v;try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}HW=L;draw();return true};
+const del=async id=>{if(DBR){try{await DBR.doc("msg/"+id).delete()}catch(e){}return}const L=loc();delete L[id];try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}HW=L;draw()};
+const all=t=>Object.entries(HW).filter(([,v])=>v&&v.k==="hw:"+t).map(([id,v])=>Object.assign({_id:id},v));
+const asg=()=>all("a").sort((a,b)=>(b.at||0)-(a.at||0));
+const subOf=(a,k)=>HW["hwS__"+sid(a)+"__"+sid(k)]||null;
+const revOf=(a,k)=>HW["hwR__"+sid(a)+"__"+sid(k)]||null;
+const role=()=>AUTH?AUTH.r:"";
+const tOk=a=>{try{return ADM()||a.tid===AUTH.id||(!a.tid&&mineG(S.groups.find(g=>g.name===a.g)))}catch(e){return false}};
+const kidsOf=g=>S.kids.filter(k=>k.group===g&&!k.off);
+const meKid=()=>role()==="s"?S.kids.find(k=>k.id===AUTH.k):null;
+const SC=[[4,"🌟 Маш сайн"],[3,"😊 Сайн"],[2,"🙂 Хангалттай"],[1,"🔁 Дахин хийх"]],scN=n=>(SC.find(x=>x[0]===+n)||[0,""])[1];
+const SELF=[["good","😀 Сайн хийлээ"],["ok","🙂 Дунд зэрэг"],["hard","😕 Хэцүү байсан"]],selfN=v=>(SELF.find(x=>x[0]===v)||[0,""])[1];
+const df=t=>{const d=new Date(t);return isNaN(d)?"":(d.getMonth()+1)+"-р сарын "+d.getDate()};
+const dueTxt=a=>a.due?`<span class="tag">📅 ${esc(a.due)} хүртэл</span>`:"";
+const late=a=>a.due&&new Date(a.due+"T23:59:59").getTime()<Date.now();
+const txtLink=a=>{if(!a.tx)return"";let t=null;try{t=T(a.tx)}catch(e){}return t?`<p>📖 Унших эх: <a href="#/read/${encodeURIComponent(a.tx)}"><b>${esc(t.title)}</b></a></p>`:""};
+const stat=(a,k)=>{const s=subOf(a.id,k.id),r=revOf(a.id,k.id);if(!s)return["⏳ Илгээгээгүй","mut",0];if(r&&(r.at||0)>=(s.at||0))return["✅ Үнэлсэн · "+scN(r.sc),"ok",2];return[r?"🔁 Дахин илгээсэн":"📨 Илгээсэн · үнэлгээ хүлээж байна","new",1]};
+const stNote=()=>!DBR&&ST!=="wait"?'<div class="card note">💾 Нийтийн сантай холбогдоогүй тул даалгавар зөвхөн энэ төхөөрөмжид хадгалагдана.</div>':ST==="wait"?'<p class="mut">☁️ Ачаалж байна…</p>':"";
+const subView=(a,k,full)=>{const s=subOf(a.id,k.id),r=revOf(a.id,k.id);let h="";
+ if(s)h+=`<div class="hwbox"><b>🧒 ${esc(k.name)}-ийн хариулт</b> <span class="mut">(${df(s.at)})</span><div class="hwans">${esc(s.ans||"").replace(/\n/g,"<br>")||'<span class="mut">—</span>'}</div>${s.self?`<p class="mut">Өөрийгөө үнэлсэн: <b>${selfN(s.self)}</b></p>`:""}</div>`;
+ else if(full)h+=`<p class="mut">${late(a)?"⚠️ Хугацаа хэтэрсэн, ":""}Хүүхэд хараахан илгээгээгүй байна.</p>`;
+ if(r)h+=`<div class="hwbox rev"><b>👩‍🏫 Багшийн үнэлгээ: ${scN(r.sc)}</b>${r.st?` <span class="tag">⭐ ${r.sc} од</span>`:""}${r.fb?`<p>${esc(r.fb).replace(/\n/g,"<br>")}</p>`:""}${s&&(s.at||0)>(r.at||0)?'<p class="mut">Хүүхэд дахин илгээсэн тул шинэ үнэлгээ хүлээж байна.</p>':""}</div>`;
+ return h};
+const head=t=>`<style>.hwbox{background:var(--bg2,#f6f7fb);border-radius:12px;padding:10px 12px;margin:8px 0}.hwbox.rev{background:#eefaf0;border-left:4px solid #3a9d5d}.hwans{margin-top:6px;white-space:normal;line-height:1.55}.hwst{font-weight:700;font-size:.9rem}.hwst.ok{color:#2f8a4f}.hwst.new{color:#c47a00}.hwk{border-top:1px solid #0001;padding-top:10px;margin-top:10px}.hwsc label{display:inline-flex;gap:4px;align-items:center;margin:4px 10px 4px 0}</style>`;
+
+/* ---------- Багш ---------- */
+const teacher=aid=>{const G=S.groups.filter(mineG);
+ if(aid){const a=asg().find(x=>x.id===aid);if(!a||!tOk(a)){location.hash="#/hw";return}
+  const K=kidsOf(a.g),ns=K.filter(k=>subOf(a.id,k.id)).length;
+  AP().innerHTML=head()+`<a class="back" href="#/hw">‹ Гэрийн даалгавар</a><h1>📝 ${esc(a.title)}</h1><p class="mut">🏫 ${esc(a.g)} · ${df(a.at)} ${dueTxt(a)}</p>${stNote()}<div class="card"><b>Даалгавар</b><p>${esc(a.body||"").replace(/\n/g,"<br>")}</p>${txtLink(a)}</div>
+  <div class="card"><h3>Сурагчид (${ns}/${K.length} илгээсэн)</h3>${K.map(k=>{const [t,c]=stat(a,k),s=subOf(a.id,k.id),r=revOf(a.id,k.id);return`<div class="hwk"><div class="row"><b>🧒 ${esc(k.name)}</b><span class="hwst ${c}">${t}</span></div>${subView(a,k,false)}${s?`<details${r&&(r.at||0)>=(s.at||0)?"":" open"}><summary>${r?"✏️ Үнэлгээг засах":"✍️ Үнэлэх"}</summary><div class="hwsc">${SC.map(([n,l])=>`<label><input type="radio" name="sc_${k.id}" value="${n}"${r&&+r.sc===n?" checked":""}>${l}</label>`).join("")}</div><textarea id="fb_${k.id}" placeholder="Зөвлөгөө, сэтгэгдэл (заавал биш)">${r?esc(r.fb||""):""}</textarea><label class="row"><input type="checkbox" id="st_${k.id}"${!r||r.st?" checked":""}> ⭐ Оноотой тэнцүү од өгөх</label><button class="btn" data-rv="${k.id}">✅ Үнэлгээ илгээх</button></details>`:""}</div>`}).join("")||'<p class="mut">Энэ ангид сурагч алга.</p>'}</div>
+  <button class="btn alt" id="hwdel">🗑 Даалгаврыг устгах</button>`;
+  AP().querySelectorAll("[data-rv]").forEach(b=>b.onclick=async()=>{const kid=b.dataset.rv,k=S.kids.find(x=>x.id===kid),c=AP().querySelector(`input[name="sc_${kid}"]:checked`);if(!c)return toast("Оноогоо сонгоно уу.");
+   const sc=+c.value,st=$("#st_"+kid).checked,fb=$("#fb_"+kid).value.trim().slice(0,1500);b.disabled=true;
+   const ok=await put("hwR__"+sid(a.id)+"__"+sid(kid),{k:"hw:r",a:a.id,kid,sc,fb,st,by:String(AUTH.n||"Багш"),at:Date.now()});
+   if(ok){const lid="hw_"+sid(a.id)+"_"+sid(kid),ex=S.log.find(x=>x.id===lid);
+    if(st){if(ex){ex.n=sc;ex.ts=Date.now()}else S.log.push({id:lid,ts:Date.now(),d:new Date().toLocaleDateString("mn-MN"),w:"Гэрийн даалгавар: "+a.title,n:sc,k:kid})}else if(ex)S.log=S.log.filter(x=>x!==ex);
+    try{save()}catch(e){}toast((k?k.name+": ":"")+"үнэлгээ илгээгдлээ.")}b.disabled=false;teacher(a.id)});
+  $("#hwdel").onclick=()=>ask("«"+a.title+"» даалгаврыг устгах уу?").then(async y=>{if(!y)return;await del("hwA__"+sid(a.id));K.forEach(k=>{del("hwS__"+sid(a.id)+"__"+sid(k.id));del("hwR__"+sid(a.id)+"__"+sid(k.id))});location.hash="#/hw"});return}
+ const A=asg().filter(tOk);
+ AP().innerHTML=head()+`<a class="back" href="#/teacher">‹ Багшийн булан</a><h1>📝 Гэрийн даалгавар</h1><p class="mut">Ангидаа даалгавар өгнө. Сурагчид «Сурагчийн булан»-аас хариултаа илгээнэ. Таны үнэлгээг сурагч болон эцэг эх харна.</p>${stNote()}
+ ${G.length?`<div class="card"><h3>➕ Шинэ даалгавар өгөх</h3><div class="row"><select id="hg">${G.map(g=>`<option>${esc(g.name)}</option>`).join("")}</select><input id="hd" type="date" title="Дуусах хугацаа"></div><input id="ht" placeholder="Гарчиг (жишээ: «Өвлийн өглөө» эхийг уншаад асуултад хариул)" style="width:100%"><textarea id="hb" placeholder="Даалгаврын тайлбар, асуултууд"></textarea><div class="row"><select id="hl"><option value="">Унших эх холбох (заавал биш) — анги</option>${[0,1,2,3,4,5].map(l=>`<option value="${l}">${l?l+"-р анги":"СӨБ"}</option>`).join("")}</select><select id="hx" hidden></select></div><button class="btn" id="hc">📤 Даалгавар өгөх</button></div>`:'<div class="card note">Эхлээд «Багшийн булан»-д анги үүсгэнэ үү.</div>'}
+ <h3>Өгсөн даалгаврууд (${A.length})</h3>${A.map(a=>{const K=kidsOf(a.g),ns=K.filter(k=>subOf(a.id,k.id)).length,nw=K.filter(k=>stat(a,k)[2]===1).length,nr=K.filter(k=>stat(a,k)[2]===2).length;return`<a class="card chl" href="#/hw/${encodeURIComponent(a.id)}" style="text-decoration:none;color:inherit${nw?";border-color:var(--sun)":""}"><span class="ci">📝</span><span class="cn"><b>${esc(a.title)}</b> <span class="tag">${esc(a.g)}</span> ${dueTxt(a)}<span class="cs">📨 ${ns}/${K.length} илгээсэн · ✅ ${nr} үнэлсэн${nw?` · <b>${nw} үнэлгээ хүлээж байна</b>`:""}</span></span><span class="mut">→</span></a>`}).join("")||'<p class="mut">Одоогоор даалгавар өгөөгүй байна.</p>'}`;
+ const hl=$("#hl"),hx=$("#hx");if(hl)hl.onchange=()=>{const l=hl.value;if(l===""){hx.hidden=true;hx.innerHTML="";return}let L=[];try{L=ALL().filter(t=>(t.lv||[]).includes(+l))}catch(e){}hx.innerHTML='<option value="">— эх сонгох —</option>'+L.map(t=>`<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");hx.hidden=false};
+ const hc=$("#hc");if(hc)hc.onclick=async()=>{const t=$("#ht").value.trim(),b=$("#hb").value.trim();if(!t)return toast("Даалгаврын гарчгийг бичнэ үү.");const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);hc.disabled=true;
+  const ok=await put("hwA__"+id,{k:"hw:a",id,g:$("#hg").value,tid:AUTH.id||"admin",tn:String(AUTH.n||"Багш"),title:t.slice(0,200),body:b.slice(0,3000),due:$("#hd").value||"",tx:hx&&!hx.hidden?hx.value:"",at:Date.now()});hc.disabled=false;if(ok){toast("Даалгавар өгөгдлөө.");teacher()}}};
+
+/* ---------- Сурагч ---------- */
+const student=aid=>{const k=meKid();if(!k){AP().innerHTML=`<a class="back" href="#/child">‹ Сурагчийн булан</a><h1>📝 Гэрийн даалгавар</h1><p class="mut">Нэрээ олсонгүй. Дахин нэвтэрнэ үү.</p>`;return}
+ const A=asg().filter(a=>a.g===k.group);
+ if(aid){const a=A.find(x=>x.id===aid);if(!a){location.hash="#/hw";return}const s=subOf(a.id,k.id),r=revOf(a.id,k.id),done=r&&(r.at||0)>=((s&&s.at)||0)&&+r.sc>1;
+  AP().innerHTML=head()+`<a class="back" href="#/hw">‹ Миний даалгаврууд</a><h1>📝 ${esc(a.title)}</h1><p class="mut">${esc(a.tn||"Багш")} · ${df(a.at)} ${dueTxt(a)}</p>${stNote()}<div class="card"><p>${esc(a.body||"").replace(/\n/g,"<br>")}</p>${txtLink(a)}</div>
+  <div class="card">${subView(a,k,false)}${done?'<p class="mut">🎉 Багш үнэлсэн. Сайн байна!</p>':`<h3>${s?"✏️ Дахин илгээх":"✍️ Хариултаа бич"}</h3><textarea id="ha" rows="6" placeholder="Хариултаа энд бичнэ үү">${s?esc(s.ans||""):""}</textarea><p><b>Өөрийгөө үнэл:</b></p><div class="hwsc">${SELF.map(([v,l])=>`<label><input type="radio" name="self" value="${v}"${s&&s.self===v?" checked":""}>${l}</label>`).join("")}</div><button class="btn" id="hs">📨 Багшид илгээх</button>`}</div>`;
+  const hs=$("#hs");if(hs)hs.onclick=async()=>{const ans=$("#ha").value.trim();if(!ans)return toast("Хариултаа бичнэ үү.");const sf=AP().querySelector('input[name="self"]:checked');hs.disabled=true;
+   const ok=await put("hwS__"+sid(a.id)+"__"+sid(k.id),{k:"hw:s",a:a.id,kid:k.id,kn:k.name,ans:ans.slice(0,5000),self:sf?sf.value:"",at:Date.now()});hs.disabled=false;if(ok){toast("📨 Багшид илгээгдлээ!");student(a.id)}};return}
+ AP().innerHTML=head()+`<a class="back" href="#/child">‹ Сурагчийн булан</a><h1>📝 Миний гэрийн даалгавар</h1><p class="mut">🧒 ${esc(k.name)} · ${esc(k.group)}</p>${stNote()}${A.map(a=>{const [t,c]=stat(a,k);return`<a class="card chl" href="#/hw/${encodeURIComponent(a.id)}" style="text-decoration:none;color:inherit"><span class="ci">📝</span><span class="cn"><b>${esc(a.title)}</b> ${dueTxt(a)}<span class="cs hwst ${c}">${c==="mut"?"✍️ Хийх ёстой":t}</span></span><span class="mut">→</span></a>`}).join("")||'<p class="mut">Одоогоор даалгавар алга. 🎈</p>'}`};
+
+/* ---------- Эцэг эх ---------- */
+const parent=()=>{let K=[];try{K=pKids()}catch(e){}
+ AP().innerHTML=head()+`<a class="back" href="#/parent">‹ Эцэг эхийн булан</a><h1>📝 Хүүхдийн гэрийн даалгавар</h1><p class="mut">Багшийн өгсөн даалгавар, хүүхдийн илгээсэн хариулт, багшийн үнэлгээ.</p>${stNote()}${K.map(k=>{const A=asg().filter(a=>a.g===k.group);return`<h3>🧒 ${esc(k.name)} <span class="tag">${esc(k.group)}</span></h3>${A.map(a=>{const [t,c]=stat(a,k);return`<details class="card"><summary><b>${esc(a.title)}</b> ${dueTxt(a)} <span class="hwst ${c}">${t}</span></summary><p>${esc(a.body||"").replace(/\n/g,"<br>")}</p>${txtLink(a)}${subView(a,k,true)}</details>`}).join("")||'<p class="mut">Одоогоор даалгавар алга.</p>'}`}).join("")||'<p class="mut">Хүүхэд олдсонгүй.</p>'}`};
+
+const view=a=>{const r=role();if(r==="t")teacher(a?decodeURIComponent(a):"");else if(r==="s")student(a?decodeURIComponent(a):"");else if(r==="p")parent()};
+V.hw=gate(["t","s","p"],view);
+const busy=()=>[...AP().querySelectorAll("textarea,input")].some(x=>x===document.activeElement||(x.tagName==="TEXTAREA"&&x.value!==x.defaultValue));
+function draw(){if(/^#\/hw/.test(location.hash)&&AUTH&&!busy())route(true);cards()}
+/* Багш, сурагч, эцэг эхийн буланд холбоос */
+const mk=(id,t,s)=>{const d=document.createElement("a");d.id=id;d.className="card chl";d.href="#/hw";d.style.borderColor="var(--sun)";d.innerHTML=`<span class="ci">📝</span><span class="cn"><b>${t}</b><span class="cs">${s}</span></span><span class="mut">→</span>`;return d};
+const badge=()=>{const r=role();try{if(r==="t"){const n=asg().filter(tOk).reduce((x,a)=>x+kidsOf(a.g).filter(k=>stat(a,k)[2]===1).length,0);return n?`🔔 ${n} илгээлт үнэлгээ хүлээж байна`:"Даалгавар өгөх, илгээснийг үнэлэх"}
+ if(r==="s"){const k=meKid();if(!k)return"";const n=asg().filter(a=>a.g===k.group&&!subOf(a.id,k.id)).length;return n?`✍️ ${n} даалгавар хийх ёстой`:"Шинэ даалгавар алга"}
+ if(r==="p"){const n=pKids().reduce((x,k)=>x+asg().filter(a=>a.g===k.group).length,0);return n?`${n} даалгавар · хүүхдийн хийсэн, багшийн үнэлгээ`:"Одоогоор даалгавар алга"}}catch(e){}return""};
+function cards(){const c=document.getElementById("hwcard");if(c){const s=c.querySelector(".cs");if(s)s.textContent=badge()}}
+const wrap=(k,r,t)=>{const O=V[k];V[k]=(...a)=>{O(...a);if(!AUTH||!r.includes(AUTH.r))return;if(k==="child"&&!meKid())return;const h=AP().querySelector("h1");if(h&&!document.getElementById("hwcard"))h.after(mk("hwcard",t,badge()))}};
+wrap("teacher",["t"],"Гэрийн даалгавар");wrap("child",["s"],"Миний гэрийн даалгавар");wrap("parent",["p"],"Хүүхдийн гэрийн даалгавар");
+/* Өгөгдөл ачаалах */
+(async()=>{let db=null;try{db=window.claude&&claude.use?await claude.use("db"):null}catch(e){}
+ if(!db){ST="off";HW=loc();draw();return}DBR=db;const tm=setTimeout(()=>{if(ST==="wait"){ST="slow";draw()}},10000);
+ try{db.collection("msg").onSnapshot(sn=>{if(!sn.metadata.fromCache){clearTimeout(tm);ST="ok"}const H={};sn.docs.forEach(d=>{const v=d.data();if(v&&typeof v.k==="string"&&v.k.slice(0,3)==="hw:")H[d.id]=v});HW=H;draw()},()=>{ST="off";draw()})}catch(e){ST="off";draw()}})();
+if(/^#\/?(hw|teacher|child|parent)/.test(location.hash))route(true);
+})();
+</script>
+<script>
 try{
 /* ===== Багшийн булан → Хөтөлбөр ===== */
 const PROG={
