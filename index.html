@@ -2031,6 +2031,119 @@ app.innerHTML=`<a class="back" href="#/teacher">‹ Багшийн булан</a
 {const T3=V.teacher;V.teacher=(...a)=>{T3(...a);if(!AUTH||AUTH.r!=="t")return;const h=document.getElementById("app").querySelector("h1");if(h&&!document.getElementById("progcard")){const d=document.createElement("a");d.id="progcard";d.className="card chl";d.href="#/prog";d.style.borderColor="var(--ac)";d.innerHTML='<span class="ci">📋</span><span class="cn"><b>Хөтөлбөр</b><span class="cs">Анги бүрийн унших чадварын зорилт, жилийн чиглэл</span></span><span class="mut">→</span>';h.after(d)}}}
 if(/^#\/?(prog|teacher)/.test(location.hash))route(true)}catch(e){console.error(e)}
 </script>
+<script>
+/* ===== Багшийн булан → Төлөвлөлт: жилийн хөтөлбөр, нэгж хөтөлбөр, ээлжит хичээлийн төлөвлөгөө =====
+   Багш бүрийн төлөвлөгөө «msg» цуглуулгад k:"pl:doc" бичлэгээр хадгалагдана (pl__<багш>__<id>).
+   Word (.doc) болон PDF/хэвлэх хэлбэрээр татаж авна. */
+(()=>{
+const AP=()=>document.getElementById("app");
+const sid=x=>String(x).replace(/[^A-Za-z0-9_-]/g,"_").slice(0,80)||"x";
+const LK="uo-plans-local";let DBR=null,ST="wait",PL={};
+const loc=()=>{try{return JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){return{}}};
+const put=async(id,v)=>{if(DBR){try{await Promise.race([DBR.doc("msg/"+id).set(v),new Promise(r=>setTimeout(r,4000))]);PL[id]=v;return true}catch(e){toast(e&&e.code==="quota_exceeded"?"Сан дүүрсэн тул хадгалагдсангүй.":"Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.");return false}}
+ const L=loc();L[id]=v;try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}PL=L;return true};
+const del=async id=>{delete PL[id];if(DBR){try{await DBR.doc("msg/"+id).delete()}catch(e){}return}const L=loc();delete L[id];try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}};
+const me=()=>String(AUTH&&AUTH.id||"admin");
+const mine=()=>Object.entries(PL).filter(([,v])=>v&&v.k==="pl:doc"&&v.tid===me()).map(([id,v])=>Object.assign({_id:id},v)).sort((a,b)=>(b.up||0)-(a.up||0));
+const ex=s=>esc(String(s==null?"":s));
+
+/* ---------- Загварууд ---------- */
+const TY={
+year:{n:"Хичээлийн жилийн хөтөлбөр",ic:"🗓️",title:"МОНГОЛ ХЭЛНИЙ ХИЧЭЭЛИЙН ЖИЛИЙН ХӨТӨЛБӨР",land:true,
+ f:[["school","Сургууль"],["grade","Анги"],["teacher","Багш"],["year","Хичээлийн жил"],["hours","Цаг (долоо хоногт / жилд)"],["goal","Хичээлийн зорилго",1],["out","Хүлээгдэж буй үр дүн",1]],
+ c:["Улирал, сар","Нэгж хичээл","Суралцахуйн зорилт","Цаг","Үнэлгээ"],w:[12,20,40,8,20],
+ rows:()=>[["","","","",""]]},
+unit:{n:"Нэгж хичээлийн хөтөлбөр",ic:"🧩",title:"МОНГОЛ ХЭЛНИЙ НЭГЖ ХИЧЭЭЛИЙН ХӨТӨЛБӨР",land:true,
+ f:[["school","Сургууль"],["grade","Анги"],["teacher","Багш"],["unit","Нэгж хичээлийн нэр"],["hours","Нийт цаг"],["dates","Хугацаа"],["obj","Суралцахуйн зорилт",1],["crit","Үнэлгээний шалгуур",1],["mat","Хэрэглэгдэхүүн, эх сурвалж",1],["int","Хичээл хоорондын уялдаа",1]],
+ c:["№","Ээлжит хичээлийн сэдэв","Суралцахуйн зорилт","Сургалтын үйл ажиллагаа","Цаг","Үнэлгээ"],w:[5,18,25,30,6,16],
+ rows:()=>[["1","","","","1",""]]},
+lesson:{n:"Ээлжит хичээлийн төлөвлөгөө",ic:"📄",title:"ЭЭЛЖИТ ХИЧЭЭЛИЙН ТӨЛӨВЛӨГӨӨ",land:false,
+ f:[["school","Сургууль"],["grade","Анги"],["teacher","Багш"],["date","Огноо"],["unit","Нэгж хичээл"],["topic","Ээлжит хичээлийн сэдэв"],["obj","Суралцахуйн зорилт",1],["goal","Ээлжит хичээлийн зорилго",1],["mat","Хэрэглэгдэхүүн",1],["meth","Арга зүй",1]],
+ c:["Үе шат","Багшийн үйл ажиллагаа","Сурагчийн үйл ажиллагаа","Хугацаа","Үнэлгээ"],w:[12,32,32,8,16],
+ f2:[["hw","Гэрийн даалгавар",1],["diff","Ялгаатай сурагчидтай ажиллах",1],["refl","Багшийн тусгал, дүгнэлт",1]],
+ rows:()=>[["Эхлэл","","","5 мин",""],["Өрнөл","","","25 мин",""],["Төгсгөл","","","10 мин",""]]}};
+
+/* ---------- Жишээгээр бөглөх (заавал засаж, албан ёсны хөтөлбөртэй тулгана) ---------- */
+const SAMPLE={
+year:g=>({f:{year:"2026-2027",hours:"Долоо хоногт 6 цаг",goal:"Сурагч эхийг зөв, аялгуутай уншиж, уншсанаа ойлгож, бусадтай хуваалцах, санаа бодлоо ам болон бичгээр илэрхийлэх чадварыг хөгжүүлэх.",out:"Анги дүйцэхүйц хэмжээний эхийг минутад зохих хурдтай, алдаагүй уншина. Гол санаа, үйл явдлын дарааллыг тодорхойлж, уншсанаа өөрийн үгээр ярина."},
+ rows:[["I улирал (9-10 сар)","Би ба миний сургууль","Эхийг аялгуутай чангаар унших; үгийн утгыг эхээс таах","24","Анхны минутын уншлага, ажиглалт"],
+ ["I улирал (10-11 сар)","Намрын байгаль","Эхийн гол дүр, үйл явдлыг тодорхойлох; уншсанаа дахин ярих","24","Уншаад дахин ярих, асуулт-хариулт"],
+ ["II улирал (11-12 сар)","Миний гэр бүл","Үйл явдлын дарааллыг тогтоох; эхийн гарчиг сонгох","24","Гүйцэтгэлийн даалгавар"],
+ ["II улирал (1 сар)","Өвлийн баяр, ёс заншил","Ерөөл, зүйр цэцэн үгийн утгыг тайлбарлах","18","Аман үнэлгээ"],
+ ["III улирал (2-3 сар)","Эх орон, нутаг","Мэдээллийн эхээс хэрэгтэй мэдээлэл олох; гол санааг бичих","24","Бичгийн даалгавар"],
+ ["III улирал (3-4 сар)","Үлгэр, домог","Баатрын зан, үйлийг үнэлэх; үйл явдлыг таамаглах","24","Бүтээлч уншлага, төсөл"],
+ ["IV улирал (4-5 сар)","Байгаль хамгаалъя","Хоёр эхийг харьцуулах; уншсандаа үндэслэн санал бичих","24","Эцсийн минутын уншлага"],
+ ["IV улирал (5-6 сар)","Давтлага, зуны уншлага","Сурсан чадвараа нэгтгэх; зуны уншлагын төлөвлөгөө гаргах","12","Жилийн эцсийн үнэлгээ"]]}),
+unit:g=>({f:{unit:"Үлгэр, домог",hours:"6 цаг",dates:"3-р сарын 2-р долоо хоног – 4-р сарын 1-р долоо хоног",obj:"Үлгэрийг аялгуутай уншиж, гол дүр, үйл явдлын дарааллыг тодорхойлох, баатрын зан үйлийг үнэлж, үйл явдлыг таамаглах.",crit:"• Эхийг алдаагүй, аялгуутай уншина\n• Үйл явдлыг дарааллаар нь ярина\n• Баатрын зан үйлийг жишээтэй үнэлнэ\n• Өөрийн төгсгөлийг зохиож бичнэ",mat:"«Унших өрөө» сайтын үлгэрүүд, ярьдаг үлгэр, сурах бичиг, зурагт карт",int:"Дүрслэх урлаг (баатрын зураг), Хүн ба орчин (амьтан)"},
+ rows:[["1","Үлгэр уншиж танилцах","Эхийг аялгуутай чангаар унших","Багшийн жишээ уншлага, хосоор ээлжлэн унших","1","Уншлагын ажиглалт"],
+ ["2","Гол дүр, үйл явдал","Гол дүр, үйл явдлыг тодорхойлох","Үйл явдлын дарааллын карт байрлуулах","1","Карт зөв байрлуулсан эсэх"],
+ ["3","Шинэ үг, утга","Үгийн утгыг эхээс таах","Үгийн утгын тоглоом, тайлбар толь","1","Үгийн утгын сорил"],
+ ["4","Баатрыг үнэлэх","Баатрын зан үйлийг үнэлэх","Баатрын шинж чанарын зураглал, хэлэлцүүлэг","1","Аман хариулт"],
+ ["5","Үйл явдлыг таамаглах","Үргэлжлэлийг таамаглах","Таамаглал бичих, ангид танилцуулах","1","Бичгийн бүтээл"],
+ ["6","Бүтээлч уншлага","Өөрийн төгсгөлийг зохиох","Бүлгээр жүжигчилж тоглох","1","Гүйцэтгэлийн үнэлгээ (1-4)"]]}),
+lesson:g=>({f:{unit:"Үлгэр, домог",topic:"Үлгэрийн гол дүр, үйл явдал",obj:"Үлгэрийн гол дүр, үйл явдлыг тодорхойлж, дарааллаар нь ярих.",goal:"Сурагч үлгэрийг уншиж, гол дүрийг нэрлэн, үйл явдлын 4-5 хэсгийг дарааллаар байрлуулж ярина.",mat:"Үлгэрийн эх, үйл явдлын зурагт карт, «Унших өрөө» сайт",meth:"Хосоор унших, карт байрлуулах, асуулт-хариулт, бүлгийн ажил"},
+ rows:[["Эхлэл","Үлгэрийн гарчиг, зургийг үзүүлж, юуны тухай болохыг таамаглуулна.","Зургийг ажиглаж таамаглалаа хэлнэ.","5 мин","Аман хариулт"],
+ ["Өрнөл","Үлгэрийг аялгуутай уншиж өгнө. Хосоор ээлжлэн уншуулна. Үйл явдлын картыг тараана.","Хосоороо уншина. Картыг дарааллаар нь байрлуулна. Гол дүрийг нэрлэнэ.","25 мин","Карт зөв байрлуулсан эсэх"],
+ ["Төгсгөл","Хэдэн сурагчаар үйл явдлыг дахин яриулна. «Ямар баатар таалагдсан бэ?» гэж асууна.","Үйл явдлыг өөрийн үгээр ярина. Өөрийгөө үнэлнэ.","10 мин","Өөрийн үнэлгээ"]],
+ f2:{hw:"Үлгэрийг гэрийнхэндээ уншиж өгөөд, хамгийн дуртай хэсгээ зурж ирэх.",diff:"Уншихад бэрхшээлтэй сурагчид богино эх, зурагтай карт; хурдан уншдаг сурагчид нэмэлт асуулт.",refl:""}})};
+
+/* ---------- Баримт бичиг үүсгэх (Word, хэвлэх) ---------- */
+const nl=s=>ex(s).replace(/\n/g,"<br>");
+const docHtml=(d,word)=>{const t=TY[d.type],F=d.f||{};
+ const head=`<p class="c"><b>${t.title}</b></p>`;
+ const meta=t.f.filter(x=>!x[2]).map(([k,l])=>`<tr><td class="l">${l}</td><td>${nl(F[k])}</td></tr>`).join("");
+ const long=t.f.filter(x=>x[2]).map(([k,l])=>`<tr><td class="l">${l}</td><td>${nl(F[k])}</td></tr>`).join("");
+ const tbl=`<table class="g" border="1" cellspacing="0" cellpadding="5"><thead><tr>${t.c.map((c,i)=>`<th style="width:${t.w[i]}%">${c}</th>`).join("")}</tr></thead><tbody>${(d.rows||[]).map(r=>`<tr>${t.c.map((_,i)=>`<td>${nl(r[i])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ const f2=(t.f2||[]).map(([k,l])=>`<tr><td class="l">${l}</td><td>${nl((d.f2||{})[k])}</td></tr>`).join("");
+ const css=`body{font-family:"Times New Roman",serif;font-size:12pt;color:#000}p.c{text-align:center;font-size:14pt;margin:0 0 10pt}table{border-collapse:collapse;width:100%;margin:0 0 10pt}td,th{border:.75pt solid #000;padding:4pt 6pt;vertical-align:top;font-size:11pt}th{background:#e8eef8}td.l{width:28%;font-weight:bold;background:#f6f6f6}p.s{margin-top:18pt}`+(word?(t.land?"@page WordSection1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:42pt 42pt 42pt 42pt}div.WordSection1{page:WordSection1}":"@page WordSection1{size:595.3pt 841.9pt;margin:56pt 50pt 56pt 70pt}div.WordSection1{page:WordSection1}"):`@page{size:A4 ${t.land?"landscape":"portrait"};margin:14mm}`);
+ const body=`<div class="WordSection1">${head}<table border="1" cellspacing="0" cellpadding="5">${meta}${long}</table>${tbl}${f2?`<table border="1" cellspacing="0" cellpadding="5">${f2}</table>`:""}<p class="s">Боловсруулсан багш: ............................ /${ex(F.teacher||"")}/</p><p>Хянасан: ............................</p></div>`;
+ return word?`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${ex(d.name||t.n)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${css}</style></head><body>${body}</body></html>`
+ :`<!doctype html><html lang="mn"><head><meta charset="utf-8"><title>${ex(d.name||t.n)}</title><style>${css}</style></head><body>${body}</body></html>`};
+const fname=d=>(String(d.name||TY[d.type].n).replace(/[^\p{L}\p{N} ._-]/gu,"").replace(/ +/g," ").trim().slice(0,80)||"tolovlogoo");
+const dlWord=d=>{const b=new Blob(["﻿"+docHtml(d,true)],{type:"application/msword"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fname(d)+".doc";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("📥 Word файл татагдлаа.")};
+const prn=d=>{const f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.append(f);const w=f.contentWindow;w.document.open();w.document.write(docHtml(d,false));w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){toast("Хэвлэж чадсангүй.")}setTimeout(()=>f.remove(),60000)},300)};
+
+/* ---------- Харагдац ---------- */
+const sty=`<style>.plt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.plf label{display:block;margin:8px 0 2px;font-weight:700}.plf input,.plf textarea{width:100%;box-sizing:border-box}.plr{border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin:10px 0;background:var(--card)}.plr .rh{display:flex;justify-content:space-between;align-items:center}.plr label{font-size:.9rem;font-weight:700;display:block;margin-top:6px}.plr textarea{width:100%;box-sizing:border-box;min-height:44px}.plg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:600px){.plg{grid-template-columns:1fr}}</style>`;
+const blank=type=>({type,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:"",f:{teacher:String(AUTH&&AUTH.n||""),school:"",grade:""},rows:TY[type].rows(),f2:{}});
+let CUR=null;
+const list=()=>{const L=mine();
+ AP().innerHTML=sty+`<a class="back" href="#/teacher">‹ Багшийн булан</a><h1>🗂️ Хөтөлбөр, төлөвлөгөө боловсруулах</h1><p class="mut">Монгол хэлний хичээлийн жилийн хөтөлбөр, нэгж хөтөлбөр, ээлжит хичээлийн төлөвлөгөөгөө энд бөглөж хадгалаад <b>Word</b> эсвэл <b>PDF</b> хэлбэрээр татаж авна. «Жишээгээр бөглөх» товч нь эхлэл болох жишээ оруулна. Албан ёсны сургалтын хөтөлбөртэй тулгаж засна уу.</p>${!DBR&&ST!=="wait"?'<div class="card note">💾 Нийтийн сантай холбогдоогүй тул зөвхөн энэ төхөөрөмжид хадгалагдана.</div>':""}
+ <div class="card"><h3>➕ Шинээр боловсруулах</h3><div class="plt">${Object.entries(TY).map(([k,t])=>`<button class="btn" data-new="${k}">${t.ic} ${t.n}</button>`).join("")}</div></div>
+ <h3>Миний боловсруулсан (${L.length})</h3>${L.map(d=>`<div class="card"><div class="row"><b>${TY[d.type].ic} ${ex(d.name||TY[d.type].n)}</b><span class="tag">${TY[d.type].n}</span>${d.f&&d.f.grade?`<span class="mut">${ex(d.f.grade)}</span>`:""}</div><div class="row"><a class="btn alt" href="#/plan/${encodeURIComponent(d.id)}">✏️ Засах</a><button class="btn alt" data-w="${d._id}">📥 Word</button><button class="btn alt" data-p="${d._id}">🖨️ PDF / хэвлэх</button><button class="btn alt" data-c="${d._id}">📑 Хуулбар</button><button class="btn alt" data-x="${d._id}">🗑</button></div></div>`).join("")||'<p class="mut">Одоогоор хадгалсан баримт алга.</p>'}`;
+ AP().querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>{CUR=blank(b.dataset.new);location.hash="#/plan/new"});
+ AP().querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>dlWord(PL[b.dataset.w]));
+ AP().querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>prn(PL[b.dataset.p]));
+ AP().querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{const o=JSON.parse(JSON.stringify(PL[b.dataset.c])),id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);o.id=id;o.name=(o.name||TY[o.type].n)+" (хуулбар)";o.up=Date.now();if(await put("pl__"+sid(me())+"__"+id,o)){toast("Хуулбар үүслээ.");list()}});
+ AP().querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const d=PL[b.dataset.x];ask("«"+(d.name||TY[d.type].n)+"»-ийг устгах уу?").then(async y=>{if(!y)return;await del(b.dataset.x);list()})})};
+const collect=()=>{const d=CUR,t=TY[d.type];d.name=$("#pn").value.trim();t.f.forEach(([k])=>{d.f[k]=$("#pf_"+k).value});(t.f2||[]).forEach(([k])=>{d.f2[k]=$("#pf2_"+k).value});
+ d.rows=[...AP().querySelectorAll(".plr")].map(r=>t.c.map((_,i)=>r.querySelector(`[data-ci="${i}"]`).value))};
+const edit=()=>{const d=CUR,t=TY[d.type];
+ AP().innerHTML=sty+`<a class="back" href="#/plan">‹ Хөтөлбөр, төлөвлөгөө</a><h1>${t.ic} ${t.n}</h1>
+ <div class="card plf"><label>Баримтын нэр (жагсаалтад харагдана)</label><input id="pn" value="${ex(d.name)}" placeholder="Жишээ: 3-р анги — жилийн хөтөлбөр 2026-2027"><div class="plg">${t.f.filter(x=>!x[2]).map(([k,l])=>`<div><label>${l}</label><input id="pf_${k}" value="${ex(d.f[k])}"></div>`).join("")}</div>${t.f.filter(x=>x[2]).map(([k,l])=>`<label>${l}</label><textarea id="pf_${k}" rows="3">${ex(d.f[k])}</textarea>`).join("")}</div>
+ <div class="row"><button class="btn alt" id="psm">✨ Жишээгээр бөглөх</button></div>
+ <h3>${d.type==="lesson"?"Хичээлийн явц":d.type==="unit"?"Ээлжит хичээлүүд":"Нэгж хичээлүүд"}</h3><div id="prs">${(d.rows||[]).map((r,j)=>rowH(t,r,j)).join("")}</div><button class="btn alt" id="pad">➕ Мөр нэмэх</button>
+ ${(t.f2||[]).length?`<div class="card plf">${t.f2.map(([k,l])=>`<label>${l}</label><textarea id="pf2_${k}" rows="3">${ex((d.f2||{})[k])}</textarea>`).join("")}</div>`:""}
+ <div class="card row" style="position:sticky;bottom:8px;z-index:3"><button class="btn" id="psv">💾 Хадгалах</button><button class="btn alt" id="pwd">📥 Word татах</button><button class="btn alt" id="ppr">🖨️ PDF / хэвлэх</button></div>`;
+ wireRows();
+ $("#pad").onclick=()=>{collect();const n=t.c.map(()=>"");if(d.type==="unit")n[0]=String(d.rows.length+1);d.rows.push(n);edit()};
+ $("#psm").onclick=()=>{collect();const go=()=>{const s=SAMPLE[d.type](d.f.grade);Object.keys(s.f).forEach(k=>{if(!String(d.f[k]||"").trim())d.f[k]=s.f[k]});d.rows=s.rows.map(r=>r.slice());if(s.f2)Object.keys(s.f2).forEach(k=>{if(!String(d.f2[k]||"").trim())d.f2[k]=s.f2[k]});if(!d.name)d.name=(d.f.grade?d.f.grade+" — ":"")+t.n;edit();toast("Жишээ оруулсан. Ангидаа тохируулж засаарай.")};
+  const has=d.rows.some(r=>r.some((x,i)=>String(x).trim()&&!(d.type==="lesson"&&(i===0||i===3))&&!(d.type==="unit"&&(i===0||i===4))));has?ask("Хүснэгтийн мөрүүдийг жишээгээр солих уу?").then(y=>y&&go()):go()};
+ const sv=async()=>{collect();d.up=Date.now();d.k="pl:doc";d.tid=me();const ok=await put("pl__"+sid(me())+"__"+d.id,JSON.parse(JSON.stringify(d)));if(ok){toast("💾 Хадгалагдлаа.");if(location.hash==="#/plan/new")history.replaceState(null,"","#/plan/"+encodeURIComponent(d.id))}return ok};
+ $("#psv").onclick=sv;$("#pwd").onclick=async()=>{await sv();dlWord(d)};$("#ppr").onclick=async()=>{await sv();prn(d)}};
+const rowH=(t,r,j)=>`<div class="plr"><div class="rh"><b>${j+1}.</b><span><button class="btn alt sm" data-up="${j}" title="Дээш">↑</button> <button class="btn alt sm" data-rm="${j}" title="Устгах">✕</button></span></div><div class="plg">${t.c.map((c,i)=>`<div${i===2||i===3&&t.c.length>5?' style="grid-column:1/-1"':""}><label>${c}</label><textarea data-ci="${i}" rows="${/зорилт|үйл ажиллагаа/i.test(c)?3:1}">${ex(r[i])}</textarea></div>`).join("")}</div></div>`;
+const wireRows=()=>{const d=CUR;AP().querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{collect();d.rows.splice(+b.dataset.rm,1);if(!d.rows.length)d.rows=TY[d.type].rows();edit()});
+ AP().querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const j=+b.dataset.up;if(!j)return;collect();[d.rows[j-1],d.rows[j]]=[d.rows[j],d.rows[j-1]];edit()})};
+V.plan=gate(["t"],a=>{if(a==="new"){if(!CUR){location.hash="#/plan";return}return edit()}if(a){const id=decodeURIComponent(a),d=mine().find(x=>x.id===id);if(!d){if(ST==="wait")AP().innerHTML='<p class="mut">☁️ Ачаалж байна…</p>';else location.hash="#/plan";return}if(!CUR||CUR.id!==id)CUR=JSON.parse(JSON.stringify(d));return edit()}CUR=null;list()});
+/* Багшийн буланд холбоос */
+const T4=V.teacher;V.teacher=(...a)=>{T4(...a);if(!AUTH||AUTH.r!=="t")return;const h=AP().querySelector("h1");if(h&&!document.getElementById("plancard")){const d=document.createElement("a");d.id="plancard";d.className="card chl";d.href="#/plan";d.style.borderColor="var(--ac)";d.innerHTML='<span class="ci">🗂️</span><span class="cn"><b>Хөтөлбөр, төлөвлөгөө боловсруулах</b><span class="cs">Жилийн хөтөлбөр, нэгж хөтөлбөр, ээлжит хичээл · Word, PDF татах</span></span><span class="mut">→</span>';const pc=document.getElementById("progcard");(pc||h).after(d)}};
+/* Өгөгдөл */
+(async()=>{let db=null;try{db=window.claude&&claude.use?await claude.use("db"):null}catch(e){}
+ if(!db){ST="off";PL=loc();return}DBR=db;
+ try{db.collection("msg").onSnapshot(sn=>{const first=ST==="wait";ST="ok";const H={};sn.docs.forEach(d=>{const v=d.data();if(v&&v.k==="pl:doc")H[d.id]=v});PL=H;const h=location.hash;if(AUTH&&AUTH.r==="t"&&(h==="#/plan"||(first&&/^#\/plan\/(?!new)/.test(h))))route(true)},()=>{ST="off"})}catch(e){ST="off"}})();
+if(/^#\/?(plan|teacher)/.test(location.hash))route(true);
+})();
+</script>
 <style id="ticker-css">
 .tkr{position:relative;overflow:hidden;margin:14px 0 6px;border-radius:999px;background:linear-gradient(90deg,#5b8def,#8a6cf0 35%,#e2574c 70%,#f2a33a);box-shadow:0 6px 0 rgba(0,0,0,.08);padding:3px}
 .tkr .tin{overflow:hidden;border-radius:999px;background:var(--card,#fff);-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
