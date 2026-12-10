@@ -2620,4 +2620,9 @@ function netInfo(t,h){const ok=/Нийтийн сан|Од хадгалагда�
  const d=document.createElement("div");d.className="modal";d.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-label="Холболтын төлөв"><h3>${esc(t||"Холболт")}</h3><p>${esc(h||"")}</p>${ok?"<p>✅ Сайт нийтийн сантай холбогдсон байна. Анги, сурагч, од, гэрийн даалгавар, чат бүх төхөөрөмжид адил харагдана.</p>":bad?"<p>⚠️ Мэдээлэл зөвхөн энэ төхөөрөмжид хадгалагдаж байна. Интернэтээ шалгаад хуудсыг дахин ачаална уу. Messenger, Facebook дотроос биш Chrome зэрэг хөтчөөр нээвэл найдвартай.</p>":"<p>⏳ Түр хүлээнэ үү.</p>"}<div class="row"><button class="btn" data-c="1">Ойлголоо</button>${bad?'<button class="btn alt" data-r="1">🔄 Дахин ачаалах</button>':""}</div></div>`;
  document.body.append(d);d.onclick=e=>{if(e.target===d||e.target.dataset.c)d.remove();if(e.target.dataset.r)location.reload()}}
 </script>
+<script>
+/* «Нийтийн сан» тэмдэг: хэвийн үед нуугдана, асуудал гарвал л харагдана */
+(()=>{const n=document.getElementById("net");if(!n)return;const f=()=>{const t=n.textContent||"",ok=/Нийтийн сан|Од хадгалагдана|Холбогдож байна/.test(t);n.hidden=ok;n.style.display=ok?"none":"";if(!ok){n.style.borderColor="var(--bad)"}};
+new MutationObserver(f).observe(n,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["title"]});f()})();
+</script>
 </body></html>
