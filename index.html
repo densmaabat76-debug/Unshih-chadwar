@@ -2031,4 +2031,38 @@ app.innerHTML=`<a class="back" href="#/teacher">‹ Багшийн булан</a
 {const T3=V.teacher;V.teacher=(...a)=>{T3(...a);if(!AUTH||AUTH.r!=="t")return;const h=document.getElementById("app").querySelector("h1");if(h&&!document.getElementById("progcard")){const d=document.createElement("a");d.id="progcard";d.className="card chl";d.href="#/prog";d.style.borderColor="var(--ac)";d.innerHTML='<span class="ci">📋</span><span class="cn"><b>Хөтөлбөр</b><span class="cs">Анги бүрийн унших чадварын зорилт, жилийн чиглэл</span></span><span class="mut">→</span>';h.after(d)}}}
 if(/^#\/?(prog|teacher)/.test(location.hash))route(true)}catch(e){console.error(e)}
 </script>
+<style id="ticker-css">
+.tkr{position:relative;overflow:hidden;margin:14px 0 6px;border-radius:999px;background:linear-gradient(90deg,#5b8def,#8a6cf0 35%,#e2574c 70%,#f2a33a);box-shadow:0 6px 0 rgba(0,0,0,.08);padding:3px}
+.tkr .tin{overflow:hidden;border-radius:999px;background:var(--card,#fff);-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tkr .trk{display:flex;width:max-content;animation:tkr 70s linear infinite}
+.tkr:hover .trk,.tkr:focus-within .trk{animation-play-state:paused}
+.tkr .it{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:10px 26px;font-weight:700;color:var(--ink,#2a2f45)}
+.tkr .it::after{content:"✦";margin-left:26px;color:#f2a33a}
+.tkr .rl{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.85em;color:#fff}
+.tkr .rt{background:#5b8def}.tkr .rs{background:#3a9d5d}.tkr .rp{background:#e2574c}
+@keyframes tkr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tkr .trk{animation:none;flex-wrap:wrap;width:auto}.tkr .trk>.dup{display:none}.tkr{border-radius:18px}.tkr .tin{border-radius:16px;-webkit-mask:none;mask:none}}
+@media print{.tkr{display:none}}
+</style>
+<script>
+/* ===== Нүүр хуудас: багш · сурагч · эцэг эхийн холбоог харуулсан урсдаг самбар ===== */
+(()=>{
+const T='<span class="rl rt">👩‍🏫 Багш</span>',Sx='<span class="rl rs">🧒 Сурагч</span>',P='<span class="rl rp">👨‍👩‍👧 Эцэг эх</span>';
+const W=[
+ `${T} чиглүүлнэ · ${Sx} уншина · ${P} дэмжинэ`,
+ "🤝 Багш, эцэг эх, сурагч — нэг баг, нэг зорилго",
+ "📖 Өдөр бүр уншсан хүүхэд өдөр бүр өснө",
+ `🏠 Гэрт хамт уншсан 15 минут — ${Sx}-ийн итгэлийн эх үүсвэр`,
+ `💬 ${T} ба ${P} ярилцах тусам хүүхэд илүү амжилттай`,
+ "⭐ Сурагчийн од бүр — багш, эцэг эхийн хамтын баяр",
+ `🌱 ${Sx} уншина, ${P} сонсоно, ${T} урамшуулна`,
+ "📝 Гэрийн даалгавар: сурагч хийнэ, багш үнэлнэ, эцэг эх харна",
+ "🔑 Уншиж ойлгох чадвар — бүх хичээлийн түлхүүр",
+ "❤️ Хүүхдийн амжилт гурвалсан холбооноос эхэлнэ"];
+const one=W.map(x=>`<span class="it">${x}</span>`).join("");
+const html=`<div class="tkr" role="marquee" aria-label="Багш, сурагч, эцэг эхийн холбоо"><div class="tin"><div class="trk"><div style="display:flex">${one}</div><div class="dup" style="display:flex" aria-hidden="true">${one}</div></div></div></div>`;
+const H0=V[""];V[""]=(...a)=>{H0(...a);const app=document.getElementById("app"),h=app&&app.querySelector("h1");if(!h||app.querySelector(".tkr"))return;const p=h.nextElementSibling;(p&&p.classList.contains("mut")?p:h).insertAdjacentHTML("afterend",html)};
+if(!location.hash||/^#\/?(home)?$/.test(location.hash))route(true);
+})();
+</script>
 </body></html>
