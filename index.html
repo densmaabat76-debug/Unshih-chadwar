@@ -32,7 +32,42 @@ window.FIREBASE_CONFIG = {apiKey:"AIzaSyCBvdJYspKgXIQ7BP-VHZSBNPkw1ZZKr4c",authD
  };
  window.claude={use:function(n){if(n!=="db"&&n!=="user")return Promise.resolve(null);return init().then(function(){return n==="db"?db:user}).catch(function(e){console.error("Firebase:",e);return null})}};
 })();
-</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="bgart-css">
+/* ===== Дэлгэцийн фон: вектор зураглал (SVG) — 4K ба түүнээс дээш дэлгэцэд ч тод ===== */
+:root:not([data-t=dark]) body,:root[data-t=dark] body{background:var(--bg)}
+.bgart{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bgart svg{width:100%;height:100%;display:block}
+.bgart .s1{stop-color:#bfe6ff}.bgart .s2{stop-color:#e9f6ff}.bgart .s3{stop-color:#fff4d6}
+.bgart .sun1{stop-color:#fff6c8;stop-opacity:.95}.bgart .sun2{stop-color:#ffe48a;stop-opacity:.45}.bgart .sun3{stop-color:#ffe48a;stop-opacity:0}
+.bgart .sun{fill:#ffd65a}.bgart .moonsh{display:none}.bgart .stars{display:none}
+.bgart .cloud path{fill:#fff;opacity:.9}.bgart .birds{stroke:#5a6f93;opacity:.55}
+.bgart .letters text{fill:#5b8def;opacity:.13}
+.bgart .mta{stop-color:#a9c7e8}.bgart .mtb{stop-color:#cfe3f3}.bgart .snow{fill:#fff;opacity:.85}
+.bgart .h1a{stop-color:#b6e3a8}.bgart .h1b{stop-color:#d8f0c8}
+.bgart .h2a{stop-color:#8fd18a}.bgart .h2b{stop-color:#bfe7ad}
+.bgart .h3a{stop-color:#6fbf72}.bgart .h3b{stop-color:#9ad58f}
+.bgart .shadow{fill:#2e6a3a;opacity:.18}
+.bgart .gerw{fill:#fbf7ef}.bgart .gerr{fill:#f3ece0}.bgart .gerb{fill:#e2574c}.bgart .gerd{fill:#e9a23b}.bgart .gert{fill:#c9bfae}.bgart .gerl path{stroke:#c9bfae;stroke-width:8;fill:none}
+.bgart .trunk{fill:#8a5a3a}.bgart .leaf{fill:#4fae5c}.bgart .leaf2{fill:#62bf6a}
+.bgart .cover{fill:#e2574c}.bgart .page{fill:#fffdf6}.bgart .page2{fill:#fff7e6}.bgart .lines{stroke:#d9cdb5}.bgart .spark path{fill:#ffc93c}
+.bgart .flowers circle{fill:#ffd23f}.bgart .flowers2 circle{fill:#ff8fb3}
+/* шөнийн горим */
+:root[data-t=dark] .bgart .s1{stop-color:#0c1430}:root[data-t=dark] .bgart .s2{stop-color:#18245a}:root[data-t=dark] .bgart .s3{stop-color:#2b3a78}
+:root[data-t=dark] .bgart .sun1{stop-color:#dfe7ff;stop-opacity:.35}:root[data-t=dark] .bgart .sun2{stop-color:#9fb4ff;stop-opacity:.12}:root[data-t=dark] .bgart .sun3{stop-color:#9fb4ff;stop-opacity:0}
+:root[data-t=dark] .bgart .sun{fill:#f4f1d8}:root[data-t=dark] .bgart .moonsh{display:block;fill:#18245a}
+:root[data-t=dark] .bgart .stars{display:block;fill:#fff8d8;opacity:.85}
+:root[data-t=dark] .bgart .cloud path{fill:#3a4a8a;opacity:.45}:root[data-t=dark] .bgart .birds{display:none}
+:root[data-t=dark] .bgart .letters text{fill:#9fb8ff;opacity:.12}
+:root[data-t=dark] .bgart .mta{stop-color:#2a3870}:root[data-t=dark] .bgart .mtb{stop-color:#222f62}:root[data-t=dark] .bgart .snow{fill:#c9d4ff;opacity:.5}
+:root[data-t=dark] .bgart .h1a{stop-color:#1f3b5a}:root[data-t=dark] .bgart .h1b{stop-color:#1a3150}
+:root[data-t=dark] .bgart .h2a{stop-color:#1d4a4a}:root[data-t=dark] .bgart .h2b{stop-color:#173c40}
+:root[data-t=dark] .bgart .h3a{stop-color:#1a5640}:root[data-t=dark] .bgart .h3b{stop-color:#144434}
+:root[data-t=dark] .bgart .gerw{fill:#c9c3d9}:root[data-t=dark] .bgart .gerr{fill:#b3adc7}:root[data-t=dark] .bgart .gerd{fill:#ffcf5a}
+:root[data-t=dark] .bgart .leaf{fill:#2f6f4a}:root[data-t=dark] .bgart .leaf2{fill:#357a52}:root[data-t=dark] .bgart .page{fill:#e8e4f4}:root[data-t=dark] .bgart .page2{fill:#ddd8ee}
+:root[data-t=dark] .bgart .flowers circle{fill:#d9b44a;opacity:.7}:root[data-t=dark] .bgart .flowers2 circle{fill:#c97a98;opacity:.7}
+@media print{.bgart{display:none}}
+</style>
+</head><body>
 <title>Унших өрөө</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -212,6 +247,84 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prt .pim,.plo .pim{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{.noprt{display:none!important}body.printing .prt{padding:0}.prc{gap:10px}}
 </style>
+<div class="bgart" aria-hidden="true"><svg viewBox="0 0 3840 2160" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset=".55" class="s2"/><stop offset="1" class="s3"/></linearGradient>
+<radialGradient id="bgSun" cx=".5" cy=".5" r=".5"><stop offset="0" class="sun1"/><stop offset=".35" class="sun2"/><stop offset="1" class="sun3"/></radialGradient>
+<linearGradient id="bgH1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="h1a"/><stop offset="1" class="h1b"/></linearGradient>
+<linearGradient id="bgH2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="h2a"/><stop offset="1" class="h2b"/></linearGradient>
+<linearGradient id="bgH3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="h3a"/><stop offset="1" class="h3b"/></linearGradient>
+<linearGradient id="bgMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mta"/><stop offset="1" class="mtb"/></linearGradient>
+<filter id="bgSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="3840" height="2160" fill="url(#bgSky)"/>
+<!-- нар / сар -->
+<circle class="sunglow" cx="3020" cy="430" r="520" fill="url(#bgSun)"/>
+<circle class="sun" cx="3020" cy="430" r="150"/>
+<circle class="moonsh" cx="3080" cy="390" r="135"/>
+<!-- одод (шөнө) -->
+<g class="stars">
+<circle cx="260" cy="180" r="5"/><circle cx="540" cy="420" r="4"/><circle cx="820" cy="140" r="6"/><circle cx="1130" cy="330" r="4"/><circle cx="1420" cy="120" r="5"/><circle cx="1700" cy="380" r="3"/><circle cx="1980" cy="200" r="6"/><circle cx="2260" cy="90" r="4"/><circle cx="2480" cy="330" r="5"/><circle cx="2700" cy="160" r="3"/><circle cx="3420" cy="240" r="5"/><circle cx="3650" cy="460" r="4"/><circle cx="3560" cy="120" r="6"/><circle cx="380" cy="640" r="3"/><circle cx="1260" cy="620" r="4"/><circle cx="2120" cy="560" r="3"/><circle cx="2860" cy="700" r="4"/><circle cx="3760" cy="760" r="3"/><circle cx="660" cy="860" r="3"/><circle cx="1880" cy="820" r="3"/>
+<path d="M600 300l10 26 26 10-26 10-10 26-10-26-26-10 26-10z"/><path d="M2380 520l8 20 20 8-20 8-8 20-8-20-20-8 20-8z"/><path d="M3300 640l9 22 22 9-22 9-9 22-9-22-22-9 22-9z"/><path d="M1560 240l8 20 20 8-20 8-8 20-8-20-20-8 20-8z"/>
+</g>
+<!-- үүл -->
+<g class="cloud" filter="url(#bgSoft)">
+<path d="M380 560c0-70 60-120 130-110 30-70 130-100 200-50 50-40 150-30 180 40 70-5 120 50 110 120z"/>
+<path d="M1500 360c0-55 50-95 105-88 25-55 105-80 160-40 40-32 120-24 145 32 55-4 95 40 88 96z"/>
+<path d="M2240 760c0-60 52-104 114-96 26-60 114-87 174-44 44-35 130-26 158 35 60-4 104 44 96 105z"/>
+<path d="M3350 930c0-48 42-83 91-77 21-48 91-70 139-35 35-28 104-21 126 28 48-3 83 35 77 84z"/>
+</g>
+<!-- шувууд -->
+<g class="birds" fill="none" stroke-width="7" stroke-linecap="round">
+<path d="M1120 620q30-34 60 0q30-34 60 0"/><path d="M1260 560q22-26 45 0q22-26 45 0"/><path d="M1350 650q18-20 36 0q18-20 36 0"/>
+</g>
+<!-- нисэх үсгүүд -->
+<g class="letters" font-family="Georgia,'Times New Roman',serif" font-weight="700">
+<text x="520" y="1080" font-size="150" transform="rotate(-12 520 1080)">А</text>
+<text x="880" y="900" font-size="110" transform="rotate(10 880 900)">Б</text>
+<text x="2700" y="1020" font-size="130" transform="rotate(-8 2700 1020)">В</text>
+<text x="3260" y="1180" font-size="100" transform="rotate(14 3260 1180)">Ү</text>
+<text x="1840" y="980" font-size="90" transform="rotate(-6 1840 980)">Ө</text>
+</g>
+<!-- холын уулс -->
+<path fill="url(#bgMt)" d="M0 1420L260 1250 470 1330 760 1110 1040 1290 1300 1180 1560 1300 1840 1080 2140 1280 2420 1170 2700 1300 3000 1120 3280 1270 3560 1180 3840 1300V2160H0z"/>
+<path class="snow" d="M760 1110l-70 56 40-8 30 26 34-30 40 10zM1840 1080l-80 62 46-6 34 28 36-32 46 10zM3000 1120l-70 56 42-8 28 24 34-28 40 8z"/>
+<!-- толгодууд -->
+<path fill="url(#bgH1)" d="M0 1560C420 1420 760 1450 1120 1520S1900 1640 2300 1530 3120 1400 3840 1520V2160H0z"/>
+<path fill="url(#bgH2)" d="M0 1760C520 1640 980 1700 1460 1780S2420 1840 2880 1720 3520 1650 3840 1700V2160H0z"/>
+<!-- гэр -->
+<g transform="translate(2380 1500)">
+<ellipse class="shadow" cx="0" cy="160" rx="250" ry="34"/>
+<path class="gerw" d="M-210 30h420v130h-420z"/>
+<path class="gerr" d="M-235 40L-60-80h120L235 40z"/>
+<path class="gerb" d="M-210 70h420v14h-420zM-210 120h420v14h-420z"/>
+<path class="gerd" d="M-42 60h84v100h-84z"/>
+<path class="gert" d="M-60-80h120l-20-24h-80z"/>
+<g class="gerl"><path d="M-170 24l-26 18M170 24l26 18"/></g>
+</g>
+<!-- мод -->
+<g transform="translate(1080 1490)">
+<path class="trunk" d="M-14 160h28v-150c0-10-28-10-28 0z"/>
+<circle class="leaf" cx="0" cy="-30" r="96"/><circle class="leaf2" cx="-60" cy="20" r="70"/><circle class="leaf2" cx="64" cy="14" r="74"/>
+</g>
+<!-- нээлттэй ном -->
+<g transform="translate(1720 1690)">
+<ellipse class="shadow" cx="0" cy="96" rx="300" ry="30"/>
+<path class="cover" d="M-290 60Q-140 10 0 52Q140 10 290 60V96Q140 46 0 88Q-140 46-290 96z"/>
+<path class="page" d="M-270 50Q-130-6 0 36V80Q-130 34-270 80z"/>
+<path class="page2" d="M270 50Q130-6 0 36V80Q130 34 270 80z"/>
+<g class="lines" fill="none" stroke-width="5" stroke-linecap="round"><path d="M-230 50Q-130 14-30 40M-230 66Q-130 30-30 56M30 40Q130 14 230 50M30 56Q130 30 230 66"/></g>
+<g class="spark"><path d="M-40-70l9 22 22 9-22 9-9 22-9-22-22-9 22-9z"/><path d="M70-130l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/><path d="M-130-120l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/></g>
+</g>
+<!-- ойрын толгой, цэцэг -->
+<path fill="url(#bgH3)" d="M0 1940C640 1860 1240 1900 1920 1960S3200 2000 3840 1900V2160H0z"/>
+<g class="flowers">
+<circle cx="300" cy="2010" r="14"/><circle cx="420" cy="2060" r="11"/><circle cx="760" cy="1990" r="13"/><circle cx="1240" cy="2040" r="12"/><circle cx="2240" cy="2030" r="14"/><circle cx="2700" cy="2070" r="11"/><circle cx="3120" cy="2000" r="13"/><circle cx="3560" cy="2050" r="12"/>
+</g>
+<g class="flowers2">
+<circle cx="560" cy="2080" r="10"/><circle cx="980" cy="2060" r="12"/><circle cx="1560" cy="2080" r="10"/><circle cx="2000" cy="2090" r="11"/><circle cx="2960" cy="2040" r="10"/><circle cx="3380" cy="2090" r="12"/><circle cx="3740" cy="2010" r="10"/>
+</g>
+</svg></div>
 <header><a class="brand" href="#/"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABMBAMAAAABwI0EAAAAMFBMVEUAAAAeOWnjpiYqnY74+fcsRnPocznunljpxnGcoqtcbYxdYm1SsaQqNmxSZYjw1pa7KjO0AAAAEHRSTlMA/f3+D/P+8dUdYxTqFJ2bK/Q2WwAABTFJREFUeNqNlm1oU1cYx38xp3kx6cuFdQPHnLsyKvrBDp26Gen5cMsWI7QFM4dv5MssewEznDpYhc4vYzBZBt0H91rBjdEMjbDSSeM4YscKdhjUDYZkBAcbzLHEmhrbnq77kJumSaPxfMp57j/P+Z//8/yfe2HpElLIGmHn0pD89cbzGy/8R90lcZumab6NqH7iqD5cux8HYN+71dBlVXvd/Do0dMM3uXrnx9ymGc01v2eaUW8dqDhurhEgj5ttsg60yzQFgDTNfB2u07gCAuRYhP46Wd3mejuHuapO1lt0Fgl00lwH2kKLBlAObteB9pco3sPzsFAP9aqVI2cBWPO46yiwzIwKW4o6CshOvg8AiHfY6X1gZ8nma1z1A13XuIm+T/FBAhw310sQk2bb4mgVsrgmTfND5D2zWLUEZayj3NNIBZKbECYON7UdHdMVUIHzVfd0TCrEnXUANBoKgaeNE/2oxQrowMG72QIKdDAC4PpRgQ6MQN/YzkrH/mU6Yds4kGnansI14Qf4ZwL0Vy9V6CoOuoACgDz3A+z1C4ARgD5ZqwRSgpLjoNEgRK1q2ZdUClDS1s4OFlSsVtaSllqUtfYSXQStOKpbATpWSWsBqvVHAF4FArkF8iIaQ2sJkFcVuvJcqbqazePgHycqsbYBDPgqFRg7BcZEAoQ7Ow/OXiUVP42lYK5vqnoCuqMCpHC7Dhw1zQ82bFBSgPQrUbMHpRd55ECvxzT7L20ICFsDWeUCLVBSFbo25RyfAxyLFbYIRgRIVW0Y59Gj7bAmN+MNSGAsSGELnZ5Lgf4l3jqYzRaEO0tLSilA3/uNgpIj0UIfsYruj43kYP7QfM54v8QoH4seOtkLhbHOiqxvnQfI5hwnyjc9FqMX4I3NlQSOFD3htVukGaQKFn/7bQ1K3nJFAJanLk+BZwXgmvALTxsAP1dwfeFJAAbKzp+JCb3xTrGSUpcJlNooWja9K6qF376hXsQ1asusS3LvS4/vkAu7qlFRuW4vHlDR2kPTXo9YSNuW1d6apoIz+Y2oWqN4tLG8TxUvNjQkRKIcTo8CjsZL7QCRQcA1A9z45eUVwP5+cLYDMJcC0qvFnfZgjyvCbQNghsH80z7A1d0vX9t0mCQIye/6y1urEfz7mF8bNjOD4dlMZBz2qjO7WnuLAiZxur+dbfrUMfxZFX8xPWmyP/JmdfhFx/DeJUp1XOWPHUsE8NcqwcX5Kb+q+QoAhIR4Nw2QBHD4F4IQLtV7GWBZt0IdcZHPx/PhrCWLIGFdjm+NW5YVz4fPWhbAsGFkBoJDTUADmUEreKbHMAyjlZi1vKl48tBA8AvDeEIAa2e7404D4FlpDIfmAK68stII2a0Vx91ic/XpZMl7SXzJwdXA2oJn4WbJollqiWW/m2qLJWRxWNsK2BPbAkhaJQUEIOTHj8a8FkQ5FYvaBIWMh//Ei0VvbKXQqgi9vufrwabIJJBRZ/O7UICY6shHxCSQ+XvV/NbdKATw1F0DnAZwGC6OfqKA67v8/pBGwTNWiNkWO6vPnSzf1RdqAXC0nlPlII6Fmb74+zGpAdZVKqBq21BR/fcHOvY+HxcAIiBAi2TVU0tJSFrF8DKNZXXMTe0OxeNdw9m8tQjXkQ1PheLD06ErecsCEvsHz5cnVXAo02MYhmEYrU1DA+WzY0OZPZyUQDrlS+AbbUyB1RQ2DMMIZyxIM5rAl2hMA94BIJ0onxpqhO0NhtF9GlLflbkk0rXmm4/tPa2nSTyMKBfAS+rhBJRC+mqE/wdMnrjGR0ohkAAAAABJRU5ErkJggg==" alt="" width="46" height="42" style="background:#fff;border-radius:10px;padding:2px 3px">Унших өрөө</a><a class="chip" href="#/guide">🧭 Заавар</a><a class="chip" href="#/about">🏫 Бидний тухай</a><button class="chip" id="st" aria-label="Одууд">⭐ 0</button><button class="chip" id="net" aria-label="Хадгалалт">💾 Энэ төхөөрөмж</button><button class="chip" id="lo" hidden></button><button class="chip" id="th" aria-label="Харанхуй/цайвар горим">Горим</button></header>
 <main id="app"></main><div id="toast" role="status" hidden></div><button class="btn" id="nw" hidden>🔄 Шинэ мэдээлэл ирлээ</button><footer class="foot">Унших өрөө · СӨБ болон ЕБС-ийн бага боловсролын хамтын холбоо, унших чадварт суралцах арга зүй · <a href="#/guide">Хэрхэн ашиглах вэ</a> · <a href="#/about">Бидний тухай</a></footer>
 <script>
