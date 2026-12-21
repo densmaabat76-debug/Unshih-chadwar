@@ -529,7 +529,7 @@ const setNet=()=>{const n=$("#net");if(!n)return;const np=Object.values(PEND).fi
 const roNote='<div class="card note">👁 <b>Та зөвхөн харах эрхтэй байна.</b> Анги, сурагч, дүн нэмэхийн тулд засах эрх хэрэгтэй.<ol style="margin:6px 0"><li>Сайтын эзнээс таны имэйл хаягийг сайтын «Хуваалцах» (Share) цэснээс <b>Засварлагч (Editor)</b> эрхээр урихыг хүснэ үү.</li><li>Урилга ирсэн имэйлээрээ Claude-д нэвтэрч, сайтыг дахин нээнэ үү.</li></ol>Таны тоглоом, асуултын од энэ төхөөрөмж дээр хадгалагдана.</div>';
 const roLock=()=>{if(!RO())return;const h=app.querySelector("h1");h&&h.insertAdjacentHTML("afterend",roNote);app.querySelectorAll("button,input,textarea,select").forEach(x=>{if(!x.closest(".keep")&&x.type!=="search"&&!x.readOnly)x.disabled=true})};
 let RT=0;const LIVEV=["","teacher","child","parent","stars","results","perf","import","texts","tales","listen","quiz"];
-const refresh=()=>{clearTimeout(RT);RT=setTimeout(()=>{hdr();const [n,a]=location.hash.replace(/^#\/?/,"").split("/");if(!LIVEV.includes(n||"")||(a&&n!=="texts"))return;
+const refresh=()=>{clearTimeout(RT);RT=setTimeout(()=>{hdr();const [n,a]=location.hash.replace(/^#\/?/,"").split("/");if(!(!AUTH&&/^(bot|ehwork|hw)$/.test(n))&&(!LIVEV.includes(n||"")||(a&&n!=="texts")))return;
  const busy=[...app.querySelectorAll("input,textarea,select")].some(x=>!x.closest("[hidden]")&&((x===document.activeElement&&x.tagName!=="SELECT")||(((x.tagName==="TEXTAREA"&&!x.readOnly)||(x.tagName==="INPUT"&&!/^(search|radio|checkbox|file|button|submit)$/.test(x.type)))&&x.value.trim()!==""&&x.value!==x.defaultValue)));
  if(busy){$("#nw").hidden=false;return}route(true)},300)};
 /* Утасны дугаарыг бүтнээр нь хадгалахгүй: хэш ба эхний, сүүлийн 2 орон */
