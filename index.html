@@ -26,7 +26,9 @@ window.AI_CONFIG = {enabled:false,recaptchaKey:"6LfXIUQuAAAAAKWVHAt8Uptyuu4wohnN
  var wrapDoc=function(d){return{id:d.id,exists:d.exists,data:function(){return d.exists===false?undefined:dec(d)}}};
  var db={
   collection:function(c){return{onSnapshot:function(cb,er){return FS.collection(c).onSnapshot({includeMetadataChanges:true},function(s){cb({docs:s.docs.map(wrapDoc),metadata:{fromCache:s.metadata.fromCache}})},er||function(){})}}},
-  doc:function(p){return{set:function(v){return FS.doc(p).set(enc(v))},delete:function(){return FS.doc(p).delete()},get:function(){return FS.doc(p).get().then(wrapDoc)},onSnapshot:function(cb,er){return FS.doc(p).onSnapshot(function(d){cb(wrapDoc(d))},er||function(){})}}}
+  doc:function(p){return{set:function(v){return FS.doc(p).set(enc(v))},
+   /* Серверийн хамгийн сүүлийн утгыг уншиж, нэгтгээд бичнэ: хоёр төхөөрөмж зэрэг бичихэд бие биеэ дарахгүй */
+   merge:function(fn){var ref=FS.doc(p);return FS.runTransaction(function(tx){return tx.get(ref).then(function(d){tx.set(ref,enc(fn(d.exists?dec(d):null)))})})},delete:function(){return FS.doc(p).delete()},get:function(){return FS.doc(p).get().then(wrapDoc)},onSnapshot:function(cb,er){return FS.doc(p).onSnapshot(function(d){cb(wrapDoc(d))},er||function(){})}}}
  };
  var user={
   can:function(){return Promise.resolve(true)},canEdit:function(){return Promise.resolve(true)},
@@ -480,7 +482,25 @@ const KEY2="unshlaga-live",SH=["groups","kids","assess","custom","log","cfg"];
 let LOGW=false,SAVEERR="",DB=null,LIVE=false,CAN=true,CANQ=null,LAST={},RDY={},Q=Promise.resolve(),LOCAL0=null,MIG=false,MIGD=false,TT=null,CONN=0,NE=false,WARN=0;
 const own=x=>!!x.loc||!x.k;
 const RO=()=>LIVE&&!CAN;
-const save=()=>{try{if(LIVE)localStorage.setItem(KEY2,JSON.stringify({cur:S.cur,log:S.log.filter(own),mig:MIGD}));else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE&&CAN)push();else if(LIVE&&LOGW)push(true)};
+/* ===== Одны найдвартай хадгалалт =====
+   Од бүрийг эхлээд энэ төхөөрөмжид (localStorage, «uo-p:<id>») үлдээгээд, серверт бичигдсэн нь батлагдсаны дараа л арилгана.
+   Интернэт тасрах, хуудас хаагдах, серверийн хуучин жагсаалт ирэхэд од алга болохгүй. */
+const PK="uo-p:";let PEND={},SRV={},FLT=0,FLB=false,FLN=0,RECD=false;
+const pSet=(id,v)=>{PEND[id]=v;try{localStorage.setItem(PK+id,JSON.stringify(v))}catch(e){}},pDel=id=>{delete PEND[id];try{localStorage.removeItem(PK+id)}catch(e){}};
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(PK)){const v=JSON.parse(localStorage.getItem(k)||"null");if(v&&v.doc)PEND[k.slice(PK.length)]=v}}}catch(e){}
+const ENT=x=>Object.assign({id:x.id||(x.id=uid()),d:x.d||"",w:x.w||"",n:x.n||0,ts:x.ts||0},x.t?{t:x.t}:{});
+const pendSync=()=>{const seen=new Set();S.log.forEach(x=>{if(own(x))return;const e=ENT(x),j=cj(e);seen.add(e.id);if(SRV[e.id]&&SRV[e.id].j===j){if(PEND[e.id])pDel(e.id);return}if(!PEND[e.id]||PEND[e.id].del||cj(PEND[e.id].e)!==j)pSet(e.id,{doc:bucket(x),k:x.k,e})});
+ Object.keys(SRV).forEach(id=>{if(!seen.has(id)&&!(PEND[id]&&PEND[id].del))pSet(id,{doc:SRV[id].doc,k:SRV[id].k,del:1})})};
+const pMerge=(doc,fn)=>{const d=DB.doc("log/"+doc);return Promise.race([d.merge?d.merge(fn):d.get().then(s=>d.set(fn(s&&s.exists?s.data():null))),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),20000))])};
+const flush=async()=>{if(FLB||!LIVE||!LOGW||!DB)return;clearTimeout(FLT);FLB=true;let bad=null;const by={};Object.entries(PEND).forEach(([id,v])=>(by[v.doc]=by[v.doc]||[]).push([id,v]));
+ for(const doc of Object.keys(by)){const L=by[doc];try{await pMerge(doc,v=>{const m=new Map((v&&v.e||[]).map(x=>[x.id,x]));L.forEach(([id,p])=>{if(p.del)m.delete(id);else m.set(id,p.e)});return{k:L[0][1].k,e:[...m.values()].sort((a,b)=>(a.ts||0)-(b.ts||0))}});
+  L.forEach(([id,p])=>{if(p.del)delete SRV[id];else SRV[id]={j:cj(p.e),doc,k:p.k};if(PEND[id]===p)pDel(id)})}catch(e){bad=e;console.error("Од илгээх:",e)}}
+ FLB=false;if(bad){FLN++;if(FLN===3)toast("⏳ Интернэт удаан байна. Од энэ төхөөрөмжид хадгалагдсан, холбогдмогц өөрөө илгээгдэнэ.");FLT=setTimeout(flush,Math.min(60000,4000*FLN))}else{FLN=0;if(Object.keys(PEND).length)FLT=setTimeout(flush,50)}setNet()};
+addEventListener("online",()=>flush());document.addEventListener("visibilitychange",()=>{if(!document.hidden)flush()});
+/* Холбогдохоос өмнө энэ төхөөрөмжид үлдэж, серверт очоогүй хуучин одыг сэргээнэ (нэг даалгаварт нэг од хэвээр) */
+const recover=()=>{if(RECD||!LOCAL0||!RDY.log||!RDY.kids||!LOGW)return;RECD=true;const done=new Set();let n=0;LOCAL0.log.forEach(x=>{if(!S.kids.some(k=>k.id===x.k))return;if(!x.id)x.id=uid();done.add(x.id);if(S.log.some(y=>y.id===x.id)||((x.n||0)>0&&gotStar(x.t||taskKey(x.w),x.k)))return;S.log.push(Object.assign({},x,{loc:undefined}));n+=x.n||0});
+ if(!done.size)return;save();try{const o=JSON.parse(localStorage.getItem(KEY)||"{}"),ks=new Set(S.kids.map(k=>k.id));o.log=(o.log||[]).filter(x=>!ks.has(x.k));localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}if(n)toast("⭐ Өмнө илгээгдэж амжаагүй "+n+" од сэргээгдлээ.")};
+const save=()=>{if(LIVE&&LOGW)pendSync();try{if(LIVE)localStorage.setItem(KEY2,JSON.stringify({cur:S.cur,log:S.log.filter(own),mig:MIGD}));else localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE&&CAN)push();else if(LIVE&&LOGW)push(true)};
 const cj=v=>Array.isArray(v)?"["+v.map(cj).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+":"+cj(v[k])).join(",")+"}":JSON.stringify(v===undefined?null:v);
 const bucket=x=>x.k+"_"+(x.b||(x.b=new Date(x.ts||Date.now()).toISOString().slice(0,7).replace("-","")));
 const docsOf=c=>{const m=new Map();
@@ -491,21 +511,21 @@ const op=(c,id,f)=>{Q=Q.then(f).catch(e=>{if(LAST[c])delete LAST[c][id];const k=
  if(k==="invalid_argument"&&CANQ===null){CAN=false;setNet();toast("Танд засах эрх алга тул өөрчлөлт хадгалагдсангүй.")}
  else if(k==="quota_exceeded")toast("Нийтийн сан дүүрсэн байна. Хуучин дүн эсвэл эхээ устгана уу.");
  else toast("Хадгалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.")})};
-const push=async lo=>{await fixPh();if(!SH.every(c=>RDY[c])&&Date.now()-WARN>5000){WARN=Date.now();toast("Нийтийн сантай холбогдож байна. Түр хүлээгээд дахин оролдоно уу.")}
- SH.forEach(c=>{if(!RDY[c]||(lo&&c!=="log"))return;const m=docsOf(c),L=LAST[c]||(LAST[c]={});
+const push=async lo=>{flush();await fixPh();if(!SH.every(c=>RDY[c])&&Date.now()-WARN>5000){WARN=Date.now();toast("Нийтийн сантай холбогдож байна. Түр хүлээгээд дахин оролдоно уу.")}
+ flush();SH.forEach(c=>{if(c==="log"||!RDY[c]||lo)return;const m=docsOf(c),L=LAST[c]||(LAST[c]={});
  m.forEach((v,id)=>{const s=cj(v);if(L[id]!==s){L[id]=s;op(c,id,()=>DB.doc(c+"/"+id).set(v))}});
  Object.keys(L).forEach(id=>{if(!m.has(id)){delete L[id];op(c,id,()=>DB.doc(c+"/"+id).delete())}})})};
 const sub=c=>DB.collection(c).onSnapshot(s=>{const L={};s.docs.forEach(d=>{L[d.id]=cj(d.data())});
- if(c==="log"){const a=[];s.docs.forEach(d=>{const v=d.data(),b=d.id.slice(d.id.lastIndexOf("_")+1);(v.e||[]).forEach(x=>a.push(Object.assign({},x,{k:v.k,b})))});S.log=a.concat(S.log.filter(own)).sort((p,q)=>(p.ts||0)-(q.ts||0))}
+ if(c==="log"){const a=[],N={};s.docs.forEach(d=>{const v=d.data(),b=d.id.slice(d.id.lastIndexOf("_")+1);(v.e||[]).forEach(x=>{N[x.id]={j:cj(ENT(x)),doc:d.id,k:v.k};if(!PEND[x.id])a.push(Object.assign({},x,{k:v.k,b}))})});SRV=N;Object.values(PEND).forEach(p=>{if(!p.del)a.push(Object.assign({},p.e,{k:p.k,b:p.doc.slice(p.doc.lastIndexOf("_")+1)}))});S.log=a.concat(S.log.filter(own)).sort((p,q)=>(p.ts||0)-(q.ts||0))}
  else S[c]=s.docs.map(d=>JSON.parse(JSON.stringify(d.data()))).sort((p,q)=>(p._c||0)-(q._c||0));
- LAST[c]=L;if(!s.metadata.fromCache&&!RDY[c]){RDY[c]=true;if(SH.every(x=>RDY[x])){clearTimeout(CONN);NE=false;ready()}}
+ LAST[c]=L;if(!s.metadata.fromCache&&!RDY[c]){RDY[c]=true;if(SH.every(x=>RDY[x])){clearTimeout(CONN);NE=false;ready()}recover();flush()}
  hdr();refresh()},e=>{clearTimeout(CONN);NE=true;setNet();toast("Нийтийн сантай холбогдож чадсангүй. Хуудсыг дахин нээнэ үү.")});
 const ready=()=>{const L=LOCAL0,has=L&&(L.groups.length||L.kids.length||L.assess.length||L.custom.length);
  MIG=!!(has&&!MIGD&&CAN&&!S.groups.length&&!S.kids.length&&!S.assess.length&&!S.custom.length);setNet();refresh()};
 const doMig=()=>{const L=LOCAL0;S.groups=S.groups.concat(L.groups);S.kids=S.kids.concat(L.kids);S.assess=S.assess.concat(L.assess);S.custom=S.custom.concat(L.custom);
  L.log.forEach(x=>{x.loc=false});S.log=S.log.concat(L.log);MIGD=true;MIG=false;save();toast("Мэдээлэл нийтийн санд хуулагдлаа.");route(true)};
 const migHtml=()=>MIG?`<div class="card note"><h3>Өмнөх мэдээллээ нийтийн санд хуулах уу?</h3><p>Энэ төхөөрөмж дээр ${LOCAL0.groups.length} бүлэг, ${LOCAL0.kids.length} сурагч, ${LOCAL0.assess.length} дүн, ${LOCAL0.custom.length} эх хадгалагдсан байна. Хуулбал бусад багш, эцэг эх өөрсдийн төхөөрөмжөөс харах боломжтой болно.</p><div class="row"><button class="btn" id="mig">Нийтийн санд хуулах</button><button class="btn alt" id="nomig">Хэрэггүй</button></div></div>`:"";
-const setNet=()=>{const n=$("#net");if(!n)return;const [t,h]=!LIVE?["💾 Энэ төхөөрөмж","Мэдээлэл зөвхөн энэ хөтөчид хадгалагдаж байна"]:NE?["⚠️ Холбогдсонгүй","Нийтийн сантай холбогдож чадсангүй"]:!SH.every(x=>RDY[x])?["☁️ Холбогдож байна…","Нийтийн сантай холбогдож байна"]:CAN?["☁️ Нийтийн сан","Өөрчлөлт бүх төхөөрөмжид харагдана"]:LOGW?["☁️ Од хадгалагдана","Хүүхдийн од, дүн багш, эцэг эхэд харагдана. Анги, сурагчийг багш өөрчилнө"]:["👁 Зөвхөн харах","Та мэдээллийг харж болно, засах эрхгүй"];n.textContent=t;n.title=h;n.setAttribute("aria-label",h)};
+const setNet=()=>{const n=$("#net");if(!n)return;const np=Object.values(PEND).filter(p=>!p.del).length;const [t,h]=LIVE&&np?["⏳ Од илгээж байна ("+np+")","Энэ төхөөрөмжид хадгалагдсан, интернэт холбогдмогц багшид очно"]:!LIVE?["💾 Энэ төхөөрөмж","Мэдээлэл зөвхөн энэ хөтөчид хадгалагдаж байна"]:NE?["⚠️ Холбогдсонгүй","Нийтийн сантай холбогдож чадсангүй"]:!SH.every(x=>RDY[x])?["☁️ Холбогдож байна…","Нийтийн сантай холбогдож байна"]:CAN?["☁️ Нийтийн сан","Өөрчлөлт бүх төхөөрөмжид харагдана"]:LOGW?["☁️ Од хадгалагдана","Хүүхдийн од, дүн багш, эцэг эхэд харагдана. Анги, сурагчийг багш өөрчилнө"]:["👁 Зөвхөн харах","Та мэдээллийг харж болно, засах эрхгүй"];n.textContent=t;n.title=h;n.setAttribute("aria-label",h)};
 const roNote='<div class="card note">👁 <b>Та зөвхөн харах эрхтэй байна.</b> Анги, сурагч, дүн нэмэхийн тулд засах эрх хэрэгтэй.<ol style="margin:6px 0"><li>Сайтын эзнээс таны имэйл хаягийг сайтын «Хуваалцах» (Share) цэснээс <b>Засварлагч (Editor)</b> эрхээр урихыг хүснэ үү.</li><li>Урилга ирсэн имэйлээрээ Claude-д нэвтэрч, сайтыг дахин нээнэ үү.</li></ol>Таны тоглоом, асуултын од энэ төхөөрөмж дээр хадгалагдана.</div>';
 const roLock=()=>{if(!RO())return;const h=app.querySelector("h1");h&&h.insertAdjacentHTML("afterend",roNote);app.querySelectorAll("button,input,textarea,select").forEach(x=>{if(!x.closest(".keep")&&x.type!=="search"&&!x.readOnly)x.disabled=true})};
 let RT=0;const LIVEV=["","teacher","child","parent","stars","results","perf","import","texts","tales","listen","quiz"];
@@ -528,11 +548,11 @@ document.addEventListener("click",e=>{const id=e.target&&e.target.id;if(id==="mi
  let lv={};try{lv=JSON.parse(localStorage.getItem(KEY2)||"{}")}catch(e){}
  LOCAL0={groups:S.groups,kids:S.kids.filter(k=>!k.off),assess:S.assess,custom:S.custom,log:S.log.filter(x=>x.k&&!String(x.k).startsWith("off-"))};MIGD=!!lv.mig;
  Object.assign(S,{groups:[],kids:[],assess:[],custom:[],cfg:[],cur:lv.cur||"",log:Array.isArray(lv.log)?lv.log:S.log.filter(x=>!x.k)});
- DB=db;LIVE=true;setNet();refresh();SH.forEach(sub);db.collection("audio").onSnapshot(q=>{AUD={};q.docs.forEach(d=>{const v=d.data();if(v&&v.a)AUD[d.id]=v});audRefresh()},()=>{});claude.use("assets").then(a=>{AST=a;audRefresh()}).catch(()=>{});
+ DB=db;LIVE=true;Object.values(PEND).forEach(p=>{if(!p.del)S.log.push(Object.assign({},p.e,{k:p.k,b:p.doc.slice(p.doc.lastIndexOf("_")+1)}))});setNet();refresh();SH.forEach(sub);db.collection("audio").onSnapshot(q=>{AUD={};q.docs.forEach(d=>{const v=d.data();if(v&&v.a)AUD[d.id]=v});audRefresh()},()=>{});claude.use("assets").then(a=>{AST=a;audRefresh()}).catch(()=>{});
  CONN=setTimeout(()=>{NE=true;setNet();refresh();toast("Нийтийн сантай одоохондоо холбогдож чадахгүй байна. Харагдаж буй мэдээлэл хуучирсан байж магадгүй.")},10000)}catch(e){}finally{BOOT=false;try{refresh()}catch(e){}}})();
 
 const mine=()=>S.log.filter(x=>!S.cur||x.k===S.cur);const total=()=>mine().reduce((a,x)=>a+(x.n||0),0);
-const hdr=()=>{$("#st").textContent="⭐ "+total();setNet();const l=$("#lo");if(l){l.hidden=!AUTH;if(AUTH)l.textContent="🔓 "+(AUTH.r==="t"&&AUTH.n?AUTH.n:RN[AUTH.r])+" · Гарах"}};
+const hdr=()=>{$("#st").textContent="⭐ "+(LIVE&&!RDY.log&&!total()?"…":total());setNet();const l=$("#lo");if(l){l.hidden=!AUTH;if(AUTH)l.textContent="🔓 "+(AUTH.r==="t"&&AUTH.n?AUTH.n:RN[AUTH.r])+" · Гарах"}};
 const words=t=>t.trim().split(/\s+/).filter(Boolean);
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 /* Ангийн сурах бичгийн тайлбар толь: GLOSS[анги]=[[үг,тайлбар],...] */
@@ -542,7 +562,7 @@ Object.keys(GLOSS).forEach(g=>{const L=GLOSS[g];VOCAB[g]=VOCAB[g]||[];L.forEach(
 /* Нэг даалгаврын од нэг л удаа: дахин хийхэд од нэмэгдэхгүй (бүртгэлд «давтсан» гэж үлдэнэ). Багшийн гараар өгсөн урамшуулал үүнд хамаарахгүй. */
 const taskKey=w=>String(w||"").replace(/:\s*\d+\s*\/\s*\d+\s*$/,"").replace(/:\s*\d+\s*үг\s*$/,"").trim();
 const gotStar=(key,k)=>S.log.some(x=>(x.k||"")===k&&(x.n||0)>0&&(x.t||taskKey(x.w))===key);
-const give=(w,n,key)=>{key=key||taskKey(w);const k=S.cur||"",rep=n>0&&gotStar(key,k);if(rep)n=0;
+const give=(w,n,key)=>{key=key||taskKey(w);if(AUTH&&AUTH.r==="s"&&AUTH.k)S.cur=AUTH.k;const k=S.cur||"",rep=n>0&&gotStar(key,k);if(rep)n=0;
 S.log.push({id:uid(),ts:Date.now(),d:new Date().toLocaleDateString("mn-MN"),w:rep?w+" (давтсан)":w,n,t:key,k,loc:(RO()&&!(LOGW&&S.cur))||undefined});
 if(rep)setTimeout(()=>toast("🔁 Энэ даалгаврын одыг өмнө нь авсан тул дахин од нэмэгдэхгүй. Давтан хийсэн нь сайн хэрэг!"),400);window._lastGive=n;save();hdr();if(LIVE){const nk=!S.cur,nw=!nk&&RO()&&!LOGW;if(nk||nw)setTimeout(()=>toast(nk?"⚠️ Од зөвхөн энэ төхөөрөмжид хадгалагдлаа, багшид очихгүй. «🧒 Сурагчийн булан»-д нэр, ПИН кодоороо нэвтэрч байгаад тоглоорой.":"⚠️ Энэ Claude бүртгэл сайтад хадгалах эрхгүй тул од багшид очсонгүй. Багшдаа хэлээрэй."),1800)}};
 const ALL=()=>TEXTS.concat((S.custom||[]).map(t=>(t.lv||[]).length>1?{...t,lv:[t.lv[0]]}:t));const T=id=>ALL().find(t=>t.id===id);const lvn=l=>l===0?"СӨБ":l+"-р анги";const RNG={0:[10,25],1:[60,100],2:[70,150],3:[150,200],4:[200,350],5:[250,380]};const chk=t=>{const l=t.lv||[];if(l.length!==1||/^(Шүлэг|Урилга|Уриалга|Жүжиг)$/.test(t.kind))return"";const n=words(flat(t)).length,r=RNG[l[0]];return n>=r[0]&&n<=r[1]?" ✓":" ⚠ "+r[0]+"-"+r[1]+" байх ёстой"};const lvs=t=>(t.lv||[]).map(lvn).join(", ");let F={lv:-1,kind:"",q:"",n:60,ch:""};
