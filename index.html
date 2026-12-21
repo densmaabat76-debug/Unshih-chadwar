@@ -1747,7 +1747,7 @@ if(/^#\/?(qcard|game)/.test(location.hash))route(true);
 /* ===== Бататгал тоглоом: Эсрэг утгатай үг (багшийн 32 картаас) ===== */
 (()=>{
 const AP=()=>document.getElementById("app");
-const ANT=[["хөөрхөн","муухай"],["олон","цөөн"],["бүдүүн","нарийн"],["зузаан","нимгэн"],["том","жижиг"],["өндөр","намхан"],["дутуу","гүйцэд"],["урт","богино"],["дүүрэн","хоосон"],["хялбар","хэцүү"],["халуун","хүйтэн"],["тарган","туранхай"],["шигүү","сийрэг"],["хотгор","гүдгэр"],["босоо","хэвтээ"],["чийрэг","дорой"],["зөв","буруу"],["зөөлөн","хатуу"],["цэвэр","бохир"],["хулчгар","зоригтой"],["хар","цагаан"],["хүнд","хөнгөн"],["шинэ","хуучин"],["хөгшин","залуу"],["даруу","онгироо"],["шулуун","тахир"],["бүтэн","хагас"],["бүрэн","дутуу"],["мөлгөр","арзгар"],["гоё","заваан"],["үнэн","худал"],["баян","ядуу"]];
+const ANT=[["хөөрхөн","муухай"],["олон","цөөн"],["бүдүүн","нарийн"],["зузаан","нимгэн"],["том","жижиг"],["өндөр","намхан"],["дутуу","гүйцэд"],["урт","богино"],["дүүрэн","хоосон"],["хялбар","хэцүү"],["халуун","хүйтэн"],["тарган","туранхай"],["шигүү","сийрэг"],["хотгор","гүдгэр"],["босоо","хэвтээ"],["чийрэг","дорой"],["зөв","буруу"],["зөөлөн","хатуу"],["цэвэр","бохир"],["хулчгар","зоригтой"],["хар","цагаан"],["хүнд","хөнгөн"],["шинэ","хуучин"],["хөгшин","залуу"],["даруу","онгироо"],["шулуун","тахир"],["бүтэн","хагас"],["бүрэн","дутуу"],["мөлгөр","арзгар"],["гоё","заваан"],["үнэн","худал"],["баян","ядуу"]];window.UO_ANT=ANT;
 const mk=n=>shuf(ANT).slice(0,n).map(p=>{const r=Math.random()<.5,w=r?p[1]:p[0],a=r?p[0]:p[1],bad=new Set([w,a].concat(ANT.filter(x=>x.includes(w)).flat()));const pool=shuf(ANT.flat().filter(x=>!bad.has(x))).slice(0,2),o=shuf([a,...pool]);return{q:"«"+w+"» гэдэг үгийн эсрэг утгатай үг аль нь вэ?",o,a:o.indexOf(a),e:w+" ↔ "+a+"."}});
 V.antonym=()=>{const app=AP();app.innerHTML=`<a class="back" href="#/bat">‹ Бататгал тоглоом</a><h1>↔️ Эсрэг утгатай үг</h1><p class="mut">Утгаараа эрс тэс ялгаатай үгсийг эсрэг утгатай үг гэнэ. ${ANT.length} хос үг.</p><div class="row"><button class="btn" id="ang">🎯 Тоглох (8 асуулт)</button><button class="btn alt" id="anl">📖 Бүх хос үгийг харах</button></div><div id="qz"></div><div id="anlist" hidden><div class="antg">${ANT.map(p=>`<div class="antc" data-say="${esc(p[0]+", "+p[1])}">${esc(p[0])} <i>↔</i> ${esc(p[1])}</div>`).join("")}</div><p class="mut">Хос үг дээр дарвал сонсоно.</p></div>`;
  const start=()=>{const b=app.querySelector("#qz");app.querySelector("#anlist").hidden=true;quiz(b,mk(8),"Эсрэг утгатай үг");b.scrollIntoView({block:"start",behavior:"smooth"})};
@@ -2771,6 +2771,7 @@ const EW={
  open("Эхэд гарсан хуш модны тухай гурван баримт бичээрэй.",3,"500 жил ч наслах чадвартай; самрыг нь амьтад иддэг; ой нь хөрсөнд ус хадгалдаг."),
  open("«Бид үйлсээрээ ирээдүйгээ тарьдаг» гэсэн санааг тайлбарлаарай.",3,"Өнөөдрийн үйлдлийн үр дүн хожим гарч, бусдад нөлөөлнө."),
  open("Ирээдүй хойчдоо зориулж хийх сайн үйлийнхээ тухай 80-100 үгтэй бичээрэй.",12,"Чөлөөт хариулт. Санаа, шалтгаан, төлөвлөгөөтэй эсэхийг үнэлнэ.","Юу хийх вэ? • Хэнд тустай вэ? • Хэзээ үр дүнгээ өгөх вэ?")]}]};
+window.UO_DEF=[].concat(...Object.values(EW).map(L=>[].concat(...L.map(w=>[].concat(...w.t.filter(x=>x.k==="match"&&/^Үгийг/.test(x.q)).map(x=>x.i))))));
 /* ---- Багшийн анги: ангийн нэрнээс («1р анги», «4-а», «Нэгдүгээр анги») танина ---- */
 const WD=["","нэгд","хоёрд","гуравд","дөрөвд","тавд"];
 const gOf=n=>{const s=String(n||"").toLowerCase(),m=s.match(/(?:^|[^0-9])([1-5])(?![0-9])/);if(m)return +m[1];const i=WD.findIndex((w,j)=>j&&s.includes(w));return i>0?i:0};
@@ -2897,6 +2898,121 @@ window.NO_VOICE=true;
  const hide=()=>document.querySelectorAll("#app button,#app a.btn").forEach(b=>{if(!b.dataset.nv&&/🔊|Уншиж өгөх|▶ Сонсох|Сонсгох/.test(b.textContent||"")){b.dataset.nv=1;b.style.display="none"}});
  new MutationObserver(hide).observe(document.getElementById("app"),{childList:true,subtree:true});hide();
  if(/^#\/?(listen|tales|tale|home|$)/.test(location.hash)||!location.hash)route(true)})();
+</script>
+<style id="bot-css">
+.bth{position:relative;overflow:hidden;margin:14px 0;padding:22px 20px;border-radius:26px;background:linear-gradient(160deg,#2f7bf6,#1b56dd);color:#fff;box-shadow:0 8px 0 rgba(20,60,160,.18)}
+.bth h2{margin:0 0 8px;color:#fff;font-size:1.6rem;overflow-wrap:anywhere}.bth h2 em{font-style:normal;color:#ffd34d}.bth p{margin:0 0 14px;color:#fff;font-weight:600}
+.btf{display:flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:6px 6px 6px 18px;border:2px solid #cfe0ff}
+.btf input{flex:1;min-width:0;border:0!important;background:none!important;color:#26304d!important;font-size:1.05rem;padding:8px 0;box-shadow:none!important}.btf input::placeholder{color:#66708c}
+.btf:focus-within{outline:3px solid #ffd34d;outline-offset:2px}.btf input:focus{outline:0}
+.btf button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:#1b56dd;color:#fff;font-size:1.2rem;cursor:pointer}
+.btc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btc button,.btm .bb button{border:2px solid #cfe0ff;border-radius:999px;background:#fff;color:#22304f;font:800 .95rem var(--sans);padding:9px 14px;cursor:pointer;text-align:left}
+.btc button:hover,.btm .bb button:hover{background:#eaf1ff}
+.btl{display:flex;flex-direction:column;gap:10px;margin:14px 0}.btm{max-width:86%;padding:12px 16px;border-radius:20px;background:var(--card);border:2px solid var(--line);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-line}
+.btm.u{align-self:flex-end;background:#1b56dd;border-color:#1b56dd;color:#fff}.btm .bb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;white-space:normal}.btm a{font-weight:800}
+</style>
+<script>
+/* ===== Унших нөхөр: сурагчийн нэрээр харилцдаг туслах =====
+   Хариултаа зөвхөн энэ сайтын эх, толь, дүрмээс бүрдүүлнэ. Хүүхдийн нэр, асуултыг гадны AI үйлчилгээ рүү илгээхгүй, хадгалахгүй. */
+(()=>{
+const AP=()=>document.getElementById("app"),ex=s=>esc(String(s==null?"":s)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const isS=()=>!!AUTH&&AUTH.r==="s",kid=()=>isS()?S.kids.find(k=>k.id===AUTH.k):null;
+const nm=()=>{const n=String((isS()?(kid()||{}).name:AUTH&&AUTH.n)||"найз минь").trim();return n.replace(/^[А-ЯЁӨҮ]{1,2}\.\s*/i,"")||n};
+const gr=()=>{const m=String((kid()||{}).group||"").match(/(?:^|[^0-9])([1-5])(?![0-9])/);return m?+m[1]:0};
+let B={who:null,m:[],c:null},DR="";
+const who=()=>AUTH?AUTH.r+":"+(AUTH.k||AUTH.id||""):"";
+const fresh=()=>{if(B.who!==who()){B={who:who(),m:[],c:null};DR=""}};
+const say=(h,b)=>({h,b:b||[]});
+const CH=[["📚 Даалгавраа асуух","Даалгавар дээр туслаач"],["📖 Юу унших вэ?","Надад унших эх санал болгооч"],["🔤 Үгийн утга","Үгийн утга асууя"],["❓ Намайг шалга","Намайг шалгаач"],["🧩 Оньсого","Оньсого хэлээч"],["⭐ Миний од","Би хэдэн одтой вэ?"],["🌤️ Цаг агаар","Цаг агаар ямар байна?"]];
+/* ---- Үг таних ---- */
+const nz=s=>String(s).toLowerCase().replace(/[«»"'“”.,!?;:()…]/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set("би чи та бид тэр энэ эдгээр тэд юу вэ бэ уу үү юм хэн хаана хэзээ яагаад яаж ямар хэдэн хэд аль гэж гэдэг гэсэн үг нь ч бол л байна байдаг байсан байх юугаар надад намайг миний минь танд тухай хэлж өгөөч өгнө хэлээч яриач ярьж туслаач мэдэх мэдэж хүсэж ба бас болон их маш вэ? хийдэг хийсэн болдог болсон хэрхэн юунд юуг хэнд нэг хамгийн дэлхийн".split(" "));
+const st=w=>w.length<=4?w:w.slice(0,Math.max(4,w.length-(w.length>7?3:2)));
+const kw=q=>nz(q).split(" ").filter(w=>w.length>1&&!STOP.has(w)).map(st);
+let IX=null;const ix=()=>{const A=ALL();if(IX&&IX.n===A.length)return IX;const s=[],df={};A.forEach(t=>{const P=(t.body||[]).join(" ").split(/(?<=[.!?»])\s+(?=[«А-ЯЁӨҮ])/);P.forEach((x,i)=>s.push({t,i,P,w:nz(x).split(" ")}))});return IX={n:A.length,s}};
+const hits=(w,L)=>L.some(x=>x.startsWith(w));
+const find=q=>{const K=[...new Set(kw(q))];if(!K.length)return null;const I=ix(),df=K.map(k=>I.s.reduce((n,s)=>n+hits(k,s.w),0)),W=df.map(d=>d?Math.log(1+I.s.length/d):0);if(df.filter(d=>!d).length>(K.length>4?1:0))return null;
+ const mx=W.reduce((a,b)=>a+b,0),g=gr();let best=null;I.s.forEach(s=>{const T=nz(s.t.title).split(" ");let v=0,own=0;K.forEach((k,i)=>{if(hits(k,s.w)){v+=W[i];own=1}else if(hits(k,T))v+=W[i]*.8});if(!own)return;if(/Мэдээллийн/.test(s.t.kind))v*=1.15;if(g&&(s.t.lv||[]).includes(g))v*=1.05;if(!best||v>best.v)best={v,s}});
+ return best&&mx&&best.v>=mx*(K.length<3?.79:.74)?best.s:null};
+/* ---- Чадварууд ---- */
+const mean=w=>{w=nz(w);if(!w)return null;const g=gr(),ks=Object.keys(GLOSS).sort((a,b)=>(+b===g)-(+a===g)),L=[];ks.forEach(k=>GLOSS[k].forEach(x=>L.push([x[0],x[1],k+"-р ангийн толь"])));Object.keys(VOCAB).forEach(k=>VOCAB[k].forEach(x=>L.push([x[0],x[1],"Үгийн утга"])));(window.UO_DEF||[]).forEach(x=>L.push([x[0],x[1],""]));IDIOM.forEach(x=>{if(/Хэлц|Зүйр/.test(x[0]))L.push([x[1].replace(/\n/g," "),x[2],x[0]])});
+ return L.find(x=>nz(x[0])===w)||(w.length>3?L.find(x=>!/ /.test(x[0])&&x[0].length>3&&st(nz(x[0]))===st(w)):null)||(w.includes(" ")?L.find(x=>nz(x[0]).startsWith(w)):null)||null};
+const anti=w=>{w=nz(w);for(const p of window.UO_ANT||[]){if(nz(p[0])===w)return p[1];if(nz(p[1])===w)return p[0]}return""};
+const wordA=w=>{const g=GRAM.find(x=>nz(x[0]).split(/ (?=эгшиг)/).concat(nz(x[0])).includes(nz(w)));if(g)return say(`📘 <b>${ex(g[0])}</b>\n${ex(g[1])}`,[["📖 Дүрмийн сан","#/gram"]]);
+ const m=mean(w),a=anti(w);if(m)return say(`🔤 <b>${ex(m[0])}</b> гэдэг нь: ${ex(m[1])}${a?`\nЭсрэг утгатай үг: <b>${ex(a)}</b>`:""}\n\n${ex(nm())}, энэ үгийг оруулаад нэг өгүүлбэр зохиогоод үзээрэй.`,[["🔤 Өөр үг асууя","Үгийн утга асууя"]]);
+ if(a)return say(`«${ex(w)}» гэдэг үгийн эсрэг утгатай үг нь <b>${ex(a)}</b>.`);return null};
+const IG=n=>{const s=String(n),d=n%10;if(n&&!d)return s+(n%100?["","ыг","ийг","ийг","ийг","ийг","ыг","ыг","ыг","ийг"][n/10%10].replace(/^/,"-"):"-г");return s+"-"+["ийг","ийг","ыг","ыг","ийг","ыг","г","г","ыг","ийг"][d]};
+const mathA=q=>{let s=q.toLowerCase().replace(/(\d)\s*(?:дээр|дээрээс)\s*(\d+)[\p{L}-]*\s*нэм\p{L}*/u,"$1+$2").replace(/(\d)\p{L}*[- ]*\p{L}*\s+(\d+)[\p{L}-]*\s*хас\p{L}*/u,"$1-$2").replace(/нэмэх/g,"+").replace(/хасах/g,"-").replace(/үржих|үржүүлэх|үржвэр/g,"*").replace(/хуваах/g,"/");
+ const m=s.match(/(\d{1,6})\s*([+\-−–*×xх·\/:÷])\s*(\d{1,6})/);if(!m)return null;const a=+m[1],b=+m[3],o="+".includes(m[2])?"+":"-−–".includes(m[2])?"-":"*×xх·".includes(m[2])?"×":":";let r,h;
+ if(o==="+"){r=a+b;const t=b-b%10,u=b%10;h=b>9&&u?`${IG(b)} ${t} ба ${u} болгож задал.\n1. Эхлээд ${a} + ${t} хэд вэ?\n2. Дараа нь гарсан тоон дээрээ ${IG(u)} нэм.`:`${a} дээр зогсоод ${b} алхам урагш тоолоорой.`}
+ else if(o==="-"){r=a-b;if(r<0)return say(`${b} гэдэг нь ${a} гэдэг тооноос их байна. Тоогоо дахин нэг шалгаарай, ${ex(nm())}.`);const t=b-b%10,u=b%10;h=b>9&&u?`${IG(b)} ${t} ба ${u} болгож задал.\n1. Эхлээд ${a} − ${t} хэд вэ?\n2. Дараа нь гарсан тооноосоо ${IG(u)} хас.`:`${a} дээр зогсоод ${b} алхам буцааж тоолоорой.`}
+ else if(o==="×"){r=a*b;const [x,y]=a>9&&b<10?[b,a]:[a,b],t=y-y%10,u=y%10;h=y>9&&u&&x<10?`${IG(y)} ${t} ба ${u} болгож задал.\n1. ${t} × ${x} хэд вэ?\n2. ${u} × ${x} хэд вэ?\n3. Хоёр хариугаа нэм.`:x<10&&y<10?`${IG(y)} ${x} удаа нэмсэнтэй адил: ${Array(x).fill(y).join(" + ")||0}`:"Баганаар бичээд нэгжээс нь эхлэн үржүүлээрэй."}
+ else{if(!b)return say("Тоог 0-д хувааж болдоггүй шүү.");r=Math.floor(a/b);const u=a%b;h=`${IG(b)} хэдээр үржүүлбэл ${a} гарах вэ гэж бодоорой.${u?" Энд үлдэгдэл гарна.":""}`;if(u)r+=" (үлдэгдэл "+u+")"}
+ B.c={k:"math",r,q:`${a} ${o} ${b}`};return say(`🧮 <b>${a} ${o} ${b}</b>\n${h}\n\nЭхлээд өөрөө бодоод хариугаа бичээрэй, ${ex(nm())}!`,[["💡 Хариуг харъя","Хариуг хэлээч"]])};
+const RD=[["Амгүй мөртлөө мянган үлгэр ярина. Юу вэ?","ном"],["Бичих тусам богиносно. Юу вэ?","харандаа"],["Хөлгүй мөртлөө зогсолтгүй явна. Юу вэ?","цаг"],["Борооны дараа тэнгэрт татсан долоон өнгийн гүүр. Юу вэ?","солонго"],["Чамайг инээвэл инээнэ, уурлавал уурлана. Юу вэ?","толь"],["Хоёр уул үүрсэн говийн аялагч. Юу вэ?","тэмээ"],["Наранд чамайг дагана, харанхуйд алга болно. Юу вэ?","сүүдэр"],["Жижигхэн мөртлөө том хаалга онгойлгоно. Юу вэ?","түлхүүр"],["Тэнгэрээс нисэж ирээд, алган дээр ус болно. Юу вэ?","цас"],["Заримдаа бүтэн, заримдаа хагас, шөнө гэрэлтэнэ. Юу вэ?","сар"]];
+const riddle=()=>{let r;do r=pick(RD);while(B.lr===r[0]);B.lr=r[0];B.c={k:"rd",a:r[1]};return say("🧩 "+ex(r[0])+"\n\nХариугаа бичээрэй.",[["💡 Хариу","Хариуг хэлээч"],["🧩 Өөр оньсого","Оньсого хэлээч"]])};
+const quizQ=()=>{const g=gr(),L=ALL().filter(t=>(t.q||[]).length&&(!g||(t.lv||[]).includes(g))&&!(t.lv||[]).includes(0)&&(t.body||[]).join(" ").length<700),A=L.length?L:ALL().filter(t=>(t.q||[]).length&&(!g||(t.lv||[]).includes(g)));if(!A.length)return say("Одоогоор асуулт алга.");const t=pick(A),q=pick(t.q);B.c={k:"quiz",a:q.o[q.a],id:t.id};
+ const sh=(t.body||[]).join("\n");return say(`📖 <b>${ex(t.title)}</b>\n${ex(sh.length>700?sh.slice(0,sh.lastIndexOf(" ",600))+"…":sh)}\n\n❓ <b>${ex(q.q)}</b>`,q.o.map(o=>[o,o]))};
+const advise=()=>{const g=gr()||2,log=mine().map(x=>String(x.w||"")),L=ALL().filter(t=>(t.lv||[]).includes(g)),N=L.filter(t=>!log.some(w=>w.includes(t.title)));const A=shuf(N.length>2?N:L).slice(0,3);return say(`📖 ${ex(nm())}, чамд ${g}-р ангийн эдгээр эхийг санал болгож байна. Аль нь сонирхолтой санагдаж байна?`,A.map(t=>["📖 "+t.title,"#/read/"+t.id]).concat([["🔄 Өөр эх","Надад унших эх санал болгооч"]]))};
+const stars=()=>{const n=total(),L=mine().filter(x=>(x.n||0)>0).slice(-3).reverse();return say(`⭐ ${ex(nm())}, чи нийт <b>${n}</b> одтой байна.${L.length?"\n\nСүүлд авсан:\n"+L.map(x=>"• "+ex(x.w)).join("\n"):"\nЭхний эхээ уншаад одоо цуглуулж эхлээрэй!"}`,[["📖 Юу унших вэ?","Надад унших эх санал болгооч"],["⭐ Бүх одоо харах","#/stars"]])};
+/* Цаг агаар: open-meteo.com. Зөвхөн сонгосон аймгийн төвийн байршлыг илгээнэ. */
+const AI={"Улаанбаатар":[47.92,106.92],"Архангай":[47.48,101.45],"Баян-Өлгий":[48.97,89.97],"Баянхонгор":[46.19,100.72],"Булган":[48.81,103.53],"Говь-Алтай":[46.37,96.26],"Говьсүмбэр":[46.36,108.36],"Дархан-Уул":[49.49,105.92],"Дорноговь":[44.89,110.14],"Дорнод":[48.07,114.53],"Дундговь":[45.76,106.27],"Завхан":[47.74,96.84],"Орхон":[49.03,104.08],"Өвөрхангай":[46.26,102.78],"Өмнөговь":[43.57,104.43],"Сүхбаатар":[46.68,113.28],"Сэлэнгэ":[50.23,106.21],"Төв":[47.71,106.95],"Увс":[49.98,92.07],"Ховд":[48.01,91.64],"Хөвсгөл":[49.63,100.16],"Хэнтий":[47.32,110.66]};
+const WC=c=>c===0?"☀️ цэлмэг":c<3?"🌤️ багавтар үүлтэй":c===3?"☁️ үүлэрхэг":c<50?"🌫️ манантай":c<70||c>=80&&c<83?"🌧️ бороотой":c<80||c===85||c===86?"🌨️ цастай":"⛈️ аянга цахилгаантай";
+const aim=q=>Object.keys(AI).find(a=>nz(q).split(" ").some(w=>w.startsWith(nz(a))));
+const weather=async q=>{let a=aim(q);try{a?localStorage.setItem("uo-bot-aim",a):a=localStorage.getItem("uo-bot-aim")}catch(e){}
+ if(!AI[a]||/өөр аймаг/i.test(q)){B.c={k:"aim"};return say("🌤️ Аль аймгийн цаг агаарыг харах вэ?",Object.keys(AI).map(x=>[x,x]))}
+ try{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${AI[a][0]}&longitude=${AI[a][1]}&current=temperature_2m,weather_code,wind_speed_10m&wind_speed_unit=ms`,{signal:c.signal});clearTimeout(t);if(!r.ok)throw 0;const d=(await r.json()).current,T=Math.round(d.temperature_2m);
+ return say(`🌤️ ${ex(a)}: одоо <b>${T>0?"+":""}${T}°C</b>, ${WC(d.weather_code)}, салхи ${Math.round(d.wind_speed_10m)} м/с.\n${T<-15?"Маш хүйтэн байна. Малгай, бээлий, ороолтоо мартав аа, ":T<5?"Дулаан хувцаслаарай, ":T<18?"Нимгэн хүрэм аваарай, ":"Дулаан байна. Ус сайн уугаарай, "}${ex(nm())}!`,[["📍 Өөр аймаг","Цаг агаар өөр аймаг"]])}catch(e){return say("Цаг агаарын мэдээг одоо авч чадсангүй. Интернэтээ шалгаад дахин асуугаарай.",[["🔄 Дахин","Цаг агаар ямар байна?"]])}};
+/* Аюулгүй байдал: юунаас ч түрүүнд шалгана */
+const DIE=/үхмээр|үхэхийг хүс|үхчих|амьдармааргүй|амьд яв(маар|ах хүсэл)гүй|амиа |өөрийгөө (гэмтэ|зүс|хөнөө|өвтг)/i,HARD=/хүчирхий|зодуул|зодоод|намайг зод|намайг цохи|дээрэлх|дээрэлхүү|биед (минь )?хүр|айлган сүрд/i;
+const SOFT=/гуниг|уйтгар|ганцаард|айж байна|айгаад|айдаг|уйлмаар|уйлж байна|сэтгэл.{0,12}(хэцүү|муу|өвд)|надад хэн ч дургүй|хэн ч надтай|найзгүй|хэрэлд|стресс|санаа зов/i,ME=/(^|\s)(би|намайг|надад|надтай|миний|минь|надаас)(\s|$)|байна\s*$/i;
+const care=(q,hard)=>say(DIE.test(q)?`${ex(nm())}, надад хэлсэнд баярлалаа. Чамд маш хэцүү байгаа бололтой. Чиний амь нас, чиний мэдрэмж маш чухал.\n\n<b>Яг одоо</b> хажуудаа байгаа том хүний дэргэд очоод «Надад тусламж хэрэгтэй байна» гэж хэлээрэй. Ганцаараа битгий үлдээрэй.\n\n📞 <b>108</b> бол Хүүхдийн тусламжийн утас. Чи өөрөө одоо залгаж болно.\n\nБи компьютерийн туслах тул өөрөө хүн дуудаж чадахгүй. Тиймээс чи өөрөө заавал хэлээрэй.`:hard?`${ex(nm())}, үүнийгээ хэлсэн чинь зөв, зоригтой хэрэг. Энэ чиний буруу биш.\n\nОдоо шууд <b>итгэдэг том хүндээ</b> хэлээрэй: ээж, аав, багш, эмээ, өвөө, эсвэл сургуулийн нийгмийн ажилтан.\n\n📞 <b>108</b> бол Хүүхдийн тусламжийн утас. Чи өөрөө залгаж болно. Яг одоо аюултай байвал ойр байгаа том хүнийг дуудаарай.\n\nБи компьютерийн туслах тул багш, эцэг эхэд чинь өөрөө мэдэгдэж чадахгүй. Тиймээс чи өөрөө заавал хэлээрэй.`:`${ex(nm())}, чамд хэцүү байгаа юм байна. Ийм мэдрэмж хүн бүрд төрдөг, түүнийгээ хэлж чадсан чинь сайн хэрэг.\n\nЭэж, аав, багш эсвэл итгэдэг хүндээ яг надад хэлсэн шигээ яриарай. Тэд чамайг сонсож, тусалж чадна. Хүүхдийн тусламжийн <b>108</b> утсаар ч ярьж болно.`,hard?[]:[["📖 Тайвшрах эх уншъя","Надад унших эх санал болгооч"]]);
+const reply=async q=>{const n=nz(q),c=B.c;
+ if(DIE.test(q)&&!/^(яагаад|хэн|юу|ямар) /.test(n)||HARD.test(q)&&(ME.test(n)||!/^(яагаад|хэн|юу)/.test(n))){B.c=null;return care(q,true)}
+ if(SOFT.test(q)&&ME.test(n)&&!/\?\s*$/.test(q)){B.c=null;return care(q,false)}
+ if(c){if(/^хариу/.test(n)&&c.k!=="aim"&&c.k!=="word"){B.c=null;return c.k==="math"?say(`${ex(c.q)} = <b>${ex(c.r)}</b>\nАлхмуудаа дахин хийж шалгаарай.`):c.k==="rd"?say(`Хариу: <b>${ex(c.a)}</b>. Дараагийнхыг нь чи таана аа!`,[["🧩 Өөр оньсого","Оньсого хэлээч"]]):say("Зөв хариу: <b>"+ex(c.a)+"</b>")}
+  if(c.k==="math"&&/^\d+$/.test(n)){if(+n===parseInt(c.r)){B.c=null;return say(`🎉 Зөв! ${ex(c.q)} = <b>${ex(c.r)}</b>. Мундаг байна, ${ex(nm())}!`)}return say("Арай биш байна. Алхмаа дахин нэг шалгаад үзээрэй. 💪",[["💡 Хариуг харъя","Хариуг хэлээч"]])}
+  if(c.k==="quiz"&&nz(c.a)===n){B.c=null;return say(`🎉 Зөв хариуллаа, ${ex(nm())}!`,[["❓ Дахиад нэг","Намайг шалгаач"],["📖 Эхийг нээх","#/read/"+c.id]])}
+  if(c.k==="aim"&&aim(q)){B.c=null;return weather(q)}
+  if(c.k==="word"&&!/оньсого|шалга|цаг агаар|\?$/.test(q)&&n.split(" ").length<4&&!CH.some(x=>x[1]===q)){const r=wordA(n);if(r){B.c=null;return r}return say(`«${ex(q.trim())}» гэдэг үгийг манай толиос олсонгүй. Цахим толиос хайгаад үзээрэй.`,[["🌐 Цахим толь","#/dict/web"]])}
+  if(c.k==="rd"&&n.split(" ").length<4&&!CH.some(x=>x[1]===q)&&!/\d/.test(n)&&!/^сайн|баярлал/.test(n)){if(n.split(" ").some(w=>w===nz(c.a)||c.a.length>3&&w.startsWith(nz(c.a)))){B.c=null;return say(`🎉 Зөв таалаа! <b>${ex(c.a)}</b>. Чи их ухаантай юм аа, ${ex(nm())}!`,[["🧩 Дахиад нэг","Оньсого хэлээч"]])}return say("Ойртож байна, дахин бодоорой! 🤔",[["💡 Хариу","Хариуг хэлээч"]])}
+  if(c.k==="quiz"&&c.w!==0&&B.m.length&&(B.m[B.m.length-2]||{b:[]}).b.some(x=>x[1]===q))return say("Арай биш. Эхээ дахин анхааралтай уншаад сонгоорой.",(B.m[B.m.length-2].b||[]).filter(x=>x[1]!==q));
+  B.c=null}
+ if(/цаг агаар|хэдэн градус|гадаа (хүйтэн|дулаан)/.test(n))return weather(q);
+ const ma=mathA(q);if(ma)return ma;
+ if(/оньсого|таавар/.test(n)&&n.split(" ").length<5)return riddle();
+ if(/намайг шалга|асуулт асуу|шалгаач/.test(n))return quizQ();
+ if(/(хэдэн|миний|нийт) од|одоо харъя|одтой/.test(n))return stars();
+ if(/унших эх|юу унших|ямар (ном|эх|үлгэр)|санал болго|үлгэр/.test(n)&&n.split(" ").length<6&&!/гэж юу|тухай/.test(n))return advise();
+ if(/^үгийн утга/.test(n)){B.c={k:"word"};return say("🔤 Ямар үгийн утгыг мэдмээр байна? Үгээ бичээрэй.")}
+ if(/даалгавар|гэрийн ажил/.test(n)&&n.split(" ").length<7)return say(`📚 Тусалъя, ${ex(nm())}! Даалгавраа надад ингэж бичээрэй:\n• Тоо бодлого: <b>36 + 27</b>\n• Үгийн утга: <b>«нөөц» гэж юу вэ?</b>\n• Эсрэг үг: <b>өндөр эсрэг үг</b>\n• Мэдээлэл: <b>Хөвсгөл нуур</b>\n\nБагшийн өгсөн даалгаврыг «Гэрийн даалгавар» хэсгээс харна.`,[["📝 Гэрийн даалгавар","#/hw"],["🔤 Үгийн утга","Үгийн утга асууя"]]);
+ if(/^(сайн уу|сайн байна уу|сайн байцгаана уу|мэнд|hi|hello|хөөе|өглөөний мэнд)/.test(n)&&n.split(" ").length<6)return say(`Сайн, сайн уу, ${ex(nm())}! 👋 Өнөөдөр юу хийх вэ?`,CH.slice(0,4));
+ if(/баярла|гоё байна|сайн байна$/.test(n)&&n.split(" ").length<5)return say(`Зүгээр ээ, ${ex(nm())}! 😊 Дахиад юу мэдмээр байна?`);
+ if(/баяртай$|дараа уулз/.test(n))return say(`Баяртай, ${ex(nm())}! Дараа дахин уншицгаая. 👋`);
+ if(/(чи|чиний|та) .*(хэн|нэр|хүн|робот)|чи хэн/.test(n))return say("Би «Унших нөхөр» гэдэг компьютерийн туслах. Хүн биш. Энэ сайтын эх, толь бичиг, дүрмээс хайж хариулдаг. Заримдаа алдаж магадгүй тул багшаасаа бас асуугаарай.");
+ if(/миний нэр|намайг хэн/.test(n))return say(`Чиний нэр ${ex(nm())} шүү дээ! 😊`);
+ let m=q.match(/^\s*«?([^«»?]+?)»?\s+(?:гэдэг\s+)?(?:үгийн\s+)?эсрэг/i);if(m){const a=anti(m[1]);return a?say(`«${ex(m[1])}» гэдэг үгийн эсрэг утгатай үг нь <b>${ex(a)}</b>.`,[["🎴 Эсрэг үгийн тоглоом","#/antonym"]]):say(`«${ex(m[1])}» гэдэг үгийн эсрэг үгийг олсонгүй. Багшаасаа асуугаарай.`)}
+ m=q.match(/«([^»]+)»/)||q.match(/^\s*(.+?)\s+(?:гэж юу|гэдэг|гэсэн|гэхээр|юу гэсэн|үгийн утга|утга)/i);const w=m?m[1]:n.split(" ").length<3?n:"";if(w){const r=wordA(w);if(r)return r}
+ const T=ALL().find(t=>nz(t.title).length>3&&n===nz(t.title));if(T)return say(`📖 «${ex(T.title)}» эх манай санд бий. Нээж уншаарай!`,[["📖 Унших","#/read/"+T.id]]);
+ const s=find(q);if(s){const P=s.P.slice(Math.max(0,s.i-(s.i?1:0)),s.i+3).join(" ");return say(`🔎 «${ex(s.t.title)}» эхээс ийм хэсэг оллоо:\n\n${ex(P)}\n\nХариулт нь энд байна уу? Эхийг бүтнээр нь уншвал илүү сайн ойлгоно.`,[["📖 Эхийг унших","#/read/"+s.t.id]])}
+ return say(`${ex(nm())}, энэ асуултын хариуг би мэдэхгүй байна. Таамаглаж хэлэхгүй ээ. Багш, эцэг эхээсээ асуугаарай, эсвэл өөрөөр бичээд үзээрэй.`,CH.slice(0,5))};
+/* ---- Харагдац ---- */
+let BUSY=false;
+const send=async q=>{q=String(q||"").trim().slice(0,300);if(!q||BUSY)return;fresh();const me=B;BUSY=true;DR="";me.m.push({u:1,t:q});if(!/^#\/bot/.test(location.hash))location.hash="#/bot";else draw(true);
+ let r;try{r=await reply(q)}catch(e){console.error(e);r=say("Уучлаарай, алдаа гарлаа. Дахин бичээрэй.")}BUSY=false;if(me!==B)return;me.m.push(r);if(me.m.length>80)me.m.splice(0,me.m.length-80);if(/^#\/bot/.test(location.hash))draw(true)};
+const form='<form class="btf keep"><input maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Асуултаа бичих" placeholder="Асуултаа бичнэ үү…"><button type="submit" class="keep" aria-label="Илгээх">➤</button></form>';
+const chips=()=>`<div class="btc">${CH.map(c=>`<button type="button" class="keep" data-bt="${ex(c[1])}">${c[0]}</button>`).join("")}</div>`;
+const wire=o=>{const f=o.querySelector(".btf"),i=f.querySelector("input");i.value=DR;i.oninput=()=>{DR=i.value};f.onsubmit=e=>{e.preventDefault();send(i.value)};o.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{const v=b.dataset.bt;v.startsWith("#/")?location.hash=v:send(v)});return i};
+const hello=()=>`<h2>Сайн уу, <em>${ex(nm())}</em> 👋</h2><p>Би чиний сурах аяллын итгэлт нөхөр.<br>Юу мэдэхийг хүсэж байна?</p>`;
+const draw=foc=>{fresh();const a=AP(),old=a.querySelector("#btx .btf input"),had=foc?!!old&&matchMedia("(hover:hover)").matches:old===document.activeElement&&!!old;
+ a.innerHTML=`<a class="back" href="#/">‹ Нүүр хуудас</a><div id="btx"><div class="bth">${hello()}${B.m.length?"":chips()}</div><div class="btl" aria-live="polite">${B.m.map(m=>m.u?`<div class="btm u">${ex(m.t)}</div>`:`<div class="btm">${m.h}${m.b.length?`<div class="bb">${m.b.map(b=>`<button type="button" class="keep" data-bt="${ex(b[1])}">${ex(b[0])}</button>`).join("")}</div>`:""}</div>`).join("")}${BUSY?'<div class="btm">…</div>':""}</div>${form}${B.m.length?chips():""}<p class="card" style="font-size:.88rem">Энэ бол компьютерийн туслах. Хариултаа сайтын эх, толиос хайдаг, алдаж магадгүй. Утасны дугаар, гэрийн хаяг, ПИН кодоо энд бүү бичээрэй.</p></div>`;
+ const i=wire(a.querySelector("#btx"));if(had)i.focus({preventScroll:true});if(foc&&B.m.length){const L=a.querySelectorAll(".btm"),e=L[L.length-1];e&&e.scrollIntoView({block:e.offsetHeight>innerHeight*.6?"start":"center"})}};
+V.bot=gate(["s","t"],()=>draw(false));
+/* Нэвтэрсэн сурагчийн нүүр хуудас, «Сурагчийн булан»-д мэндчилгээний карт */
+const card=()=>{const k=kid();if(!k||k.off)return;const a=AP(),h=a.querySelector("h1");if(!h||a.querySelector("#btcard"))return;fresh();const d=document.createElement("div");d.id="btcard";d.className="bth";d.innerHTML=hello()+form+chips();const hero=a.querySelector(".hero");hero?hero.before(d):h.after(d);wire(d)};
+const wrap=n=>{const F=V[n];V[n]=(...a)=>{const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#btcard");F(...a);card();if(f){const i=AP().querySelector("#btcard input");if(i)i.focus({preventScroll:true})}}};wrap("");wrap("child");
+if(!location.hash||/^#\/?(bot|child)?$/.test(location.hash))route(true);
+})();
 </script>
 <script>/* Хөдөлгөөн багасгах тохиргоотой бол монгол бичгийг шууд бүтнээр харуулна */
 try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll(".mbside animate").forEach(a=>a.remove())}catch(e){}</script>
