@@ -3037,3 +3037,73 @@ if(!location.hash||/^#\/?(bot|child)?$/.test(location.hash))route(true);
 <script>/* Хөдөлгөөн багасгах тохиргоотой бол монгол бичгийг шууд бүтнээр харуулна */
 try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll(".mbside animate").forEach(a=>a.remove())}catch(e){}</script>
 </body></html>
+<style id="hurd-css">.hdl{display:flex;align-items:center;gap:16px;margin:16px 0;padding:14px 20px;border-radius:24px;background:#0b7575;color:#fff;text-decoration:none;box-shadow:0 6px 0 #064b4b;transition:transform .12s}.hdl:hover{transform:translateY(-3px)}.hdl>span{font-size:3rem;line-height:1}.hdl b{display:block;font-size:1.35rem;font-weight:900}.hdl small{font-size:.95rem}
+.hdp{background:#0b7575;color:#fff;border-radius:28px;padding:20px;box-shadow:0 6px 0 #064b4b;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:center}
+.hdw{position:relative;width:100%;max-width:340px;margin:0 auto}.hdw svg{display:block;width:100%;height:auto}.hdw .rg{transform-origin:200px 200px}.hdw.go .rg{transition:transform 2.2s cubic-bezier(.15,.7,.2,1)}.hdw text{font-family:var(--sans);font-weight:900;text-anchor:middle;dominant-baseline:central}
+.hdw button{position:absolute;left:50%;top:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;border-radius:50%;background:#ffc93c;color:#17212b;font-weight:900;font-size:clamp(.8rem,3.6vw,1rem);padding:0;cursor:pointer;box-shadow:0 0 0 5px #2f9be8,0 0 0 8px #b8440f}.hdw button:disabled{cursor:default}
+.hdr{background:#fff;color:#17212b;border-radius:22px;padding:16px;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;box-shadow:0 5px 0 #064b4b}.hdr p{margin:0}.hdx{font-weight:900;font-size:clamp(3.4rem,14vw,5.6rem);line-height:1.15}.hdx.w{font-size:clamp(2.2rem,9vw,3.3rem)}.hdx.s{font-size:clamp(1.6rem,6.5vw,2.2rem);line-height:1.4}.hdx .v,.hdm .v{color:#cf1b2f}.hdx .c,.hdm .c{color:#134fb5}.hdx .h,.hdm .h{color:#7d8f94;font-style:normal}.hdx .m,.hdm .m{color:#d9560b}.hdpic{font-size:3.4rem;line-height:1.1}
+.hdr .row{justify-content:center}.hdr .btn.alt{background:#e6f0fb;color:#134fb5}.hdo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.hdo button{min-width:60px;padding:8px 14px;border:3px solid #cfdcec;border-radius:16px;background:#fff;color:#134fb5;font-weight:900;font-size:1.7rem;line-height:1.2;cursor:pointer}.hdo .no{opacity:.4;text-decoration:line-through}.hdo .ok{background:#1b8a55;border-color:#1b8a55;color:#fff}.hdc{font-weight:800;font-size:.95rem;color:#4a5a60}
+.nb{white-space:nowrap}.hdk{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px}.hdk button{min-height:52px;border:3px solid var(--line);border-radius:18px;background:transparent;color:var(--mut);font-weight:900;font-size:1.5rem;line-height:1;cursor:pointer}.hdk [aria-pressed=true]{background:#fff;color:#134fb5;border-color:#0b7575;box-shadow:0 4px 0 #0b7575}
+.hdm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hdm button{text-align:left;background:#fff;color:#17212b;border:4px solid #fff;border-radius:20px;padding:10px 16px;cursor:pointer;box-shadow:0 5px 0 #0b7575}.hdm [aria-pressed=true]{border-color:#ffc93c;background:#fffbe9}.hdm b{display:block;font-weight:900;font-size:clamp(1.15rem,5vw,1.9rem);line-height:1.35}.hdm .st{font-size:clamp(.95rem,3.6vw,1.35rem);line-height:1.9}.hdm small{font-weight:800;font-size:.95rem}
+@media(max-width:700px){.hdp{grid-template-columns:minmax(0,1fr);padding:16px}.hdw{max-width:300px}.hdr{min-height:210px}}
+@media(prefers-reduced-motion:reduce){.hdw.go .rg{transition:none}.hdl{transition:none}}</style>
+<script>
+/* ===== Уншлагын хүрд (Цагаан толгой → #/abc/hurd) ===== */
+(()=>{
+const AP=()=>document.getElementById("app"),CONS=[..."бвгджзклмнпрстфхцчшщ"],VOW=[..."аэиоуөү"],VS="аэиоуөүяеёюый",KEYH="unshlaga-hurd",NEED=10;
+const isV=c=>VS.includes(c.toLowerCase()),rnd=a=>a[Math.floor(Math.random()*a.length)];
+/* Үгийг үеэр таслах: гийгүүлэгчдийн сүүлчийнх нь дараагийн үед орно */
+const syl=w=>{const out=[];let cur="",i=0;const L=[...w];while(i<L.length){if(!isV(L[i])){let j=i;while(j<L.length&&!isV(L[j]))j++;const cl=L.slice(i,j);if(!cur)cur=cl.join("");else if(j>=L.length)cur+=cl.join("");else{let k=cl.length-1;while(k>0&&"ьъ".includes(cl[k]))k--;if("ьъ".includes(cl[cl.length-1]))k=cl.length;cur+=cl.slice(0,k).join("");out.push(cur);cur=cl.slice(k).join("")}i=j}
+ else{if(cur&&isV(cur[cur.length-1])&&"яеёю".includes(L[i].toLowerCase())){out.push(cur);cur=""}cur+=L[i++]}}if(cur)out.push(cur);return out};
+const col=s=>[...s].map(c=>c==="_"?'<span class="m">_</span>':/[а-яёөү]/i.test(c)?`<span class="${isV(c)?"v":"c"}">${c}</span>`:esc(c)).join("");
+const colW=w=>syl(w).map(col).join('<i class="h">-</i>'),colS=s=>s.split(" ").map(w=>{const m=w.match(/^(.*?)([.!?,]*)$/);return`<span class="nb">${colW(m[1])+m[2]}</span>`}).join(" ");
+const PICS=[["нар","☀️"],["сар","🌙"],["ам","👄"],["хамар","👃"],["нохой","🐶"],["муур","🐱"],["уул","⛰️"],["ус","💧"],["хөл","🦶"],["алим","🍎"],["халим","🐋"],["эмээ","👵"],["ном","📖"],["мах","🥩"],["сүү","🥛"],["салхи","🌬️"],["чих","👂"],["гар","✋"],["гэр","🏠"],["мод","🌳"],["бар","🐯"],["цас","❄️"],["цэцэг","🌸"],["цаг","⏰"],["загас","🐟"],["шувуу","🐦"],["туулай","🐰"],["тэмээ","🐫"],["үхэр","🐂"],["гахай","🐷"],["баавгай","🐻"],["мэлхий","🐸"],["чоно","🐺"],["од","⭐"],["нүд","👁️"],["шүд","🦷"],["өндөг","🥚"],["лууван","🥕"],["бороо","🌧️"],["дугуй","🚲"],["зүрх","❤️"],["малгай","🧢"],["гутал","👢"],["түлхүүр","🔑"],["онгоц","✈️"],["хаалга","🚪"],["зөгий","🐝"],["жимс","🍇"],["панда","🐼"],["пицца","🍕"],["фото","📷"],["борщ","🍲"]];
+const WX="нар сар нас сум ам ном мах мал хэл хөл хүн хүү хамар намар хавар нохой нуур нүүр уул ус усан сүү салхи шар шал шил нүх мөр мөс улаан хүрэн халуун халим муур алим аав эмээ ах лам нэр үүр үнэр шинэ наран саран".split(" ");
+const SX=["Аав ном уншив.","Эмээ ирлээ.","Нохой ус уув.","Муур сүү уув.","Салхи үлээв.","Намар ирлээ.","Хавар ирлээ.","Ах уул харав.","Аав мал хариулав.","Сараа ном авав.","Эмээ сүү хөөрүүлэв.","Нараа алим авлаа."];
+const plain=w=>!/[яеёюыьъ]/i.test(w);
+const WORDS=[...new Set([...WX,...ABC.flatMap(x=>x.w.split(" "))])].filter(w=>w.length>1&&plain(w)),SENTS=[...new Set([...SX,...ABC.flatMap(x=>x.s)])];
+const M=[["ue","Үе унших","ма"],["urt","Урт үе","маа"],["urvuu","Урвуу үе","ам"],["ug","Үг унших","нохой"],["dutuu","Дутуу үсэг","_ар"],["og","Өгүүлбэр","Аав ном уншив."]];
+let H={l:[..."мсхврлнш"],m:"ue"};try{const o=JSON.parse(localStorage.getItem(KEYH)||"null");if(o&&Array.isArray(o.l)){const l=CONS.filter(c=>o.l.includes(c));if(l.length>1)H.l=l;if(M.some(m=>m[0]===o.m))H.m=o.m}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEYH,JSON.stringify(H))}catch(e){}};
+let cur=null,cnt={},ao=0,ai=0,busy=false,tm=0,last="";
+const okW=w=>[...w.toLowerCase()].every(c=>!CONS.includes(c)||H.l.includes(c));
+const pool=()=>H.m==="ug"?WORDS.filter(okW):H.m==="dutuu"?PICS.filter(p=>okW(p[0])):H.m==="og"?SENTS.filter(okW):null;
+const pick=()=>{const P=pool();
+ if(!P){const L=H.m==="urvuu"&&H.l.some(c=>c!=="б")?H.l.filter(c=>c!=="б"):H.l;let r,n=0;do{const c=rnd(L),v=rnd(VOW),t=H.m==="ue"?c+v:H.m==="urt"?c+v+(v==="и"?"й":v):v+c;r={c,v,t}}while(r.t===last&&++n<20);last=r.t;return r}
+ if(!P.length)return null;let x,n=0;do x=rnd(P);while(String(x)===last&&++n<20);last=String(x);
+ const t=Array.isArray(x)?x[0]:x,low=[...t.toLowerCase()],c=rnd(low.filter(k=>H.l.includes(k))),v=rnd(low.filter(k=>VOW.includes(k)));
+ if(H.m!=="dutuu")return{c,v,t};
+ const at=rnd(low.map((k,i)=>k===c?i:-1).filter(i=>i>=0));return{c,v,t,pic:x[1],gap:low.map((k,i)=>i===at?"_":k).join(""),o:shuf([c,...shuf(CONS.filter(k=>k!==c&&H.l.includes(k))).concat(shuf(CONS.filter(k=>!H.l.includes(k)))).slice(0,3)])}};
+const pt=(r,a)=>{const q=(a-90)*Math.PI/180;return(200+r*Math.cos(q)).toFixed(2)+" "+(200+r*Math.sin(q)).toFixed(2)};
+const ring=(L,r1,r0,fs,fc,F)=>{const s=360/L.length,big=s>180?1:0;return L.map((l,i)=>{const a=i*s-s/2,b=a+s,m=(r1+r0)/2,f=L.length%2&&i===L.length-1?F[2]:F[i%2];return`<path d="M${pt(r1,a)}A${r1} ${r1} 0 ${big} 1 ${pt(r1,b)}L${pt(r0,b)}A${r0} ${r0} 0 ${big} 0 ${pt(r0,a)}Z" fill="${f}" stroke="#fff" stroke-width="2"/><text x="200" y="${200-m}" font-size="${fs}" fill="${fc}" transform="rotate(${i*s} 200 200)">${l}</text>`}).join("")};
+const wheel=()=>`<svg viewBox="0 0 400 400" aria-hidden="true"><g class="rg" id="hdO" style="transform:rotate(${ao}deg)">${Array.from({length:10},(_,i)=>`<g transform="rotate(${i*36+18} 200 200)"><rect x="192" y="4" width="16" height="34" rx="8" fill="#ffc93c"/><circle cx="200" cy="18" r="4" fill="#cf1b2f"/></g>`).join("")}<circle cx="200" cy="200" r="173" fill="#b8440f"/>${ring(H.l,167,106,H.l.length>14?26:36,"#134fb5",["#fff","#ffe29a","#fff3cf"])}</g><g class="rg" id="hdI" style="transform:rotate(${ai}deg)">${ring(VOW,106,52,30,"#cf1b2f",["#ffecee","#ffd0d4","#ffdfe2"])}</g><path d="M182 8h36l-18 36z" fill="#cf1b2f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const nm=()=>M.find(m=>m[0]===H.m)[1];
+const res=()=>{const b=document.getElementById("hdr");if(!b)return;const n=cnt[H.m]||0,ct=`<p class="hdc">${n<NEED?`${n} / ${NEED} уншсан`:`${n} уншсан 🎉`}</p>`;
+ if(busy){b.innerHTML='<p class="hdx" aria-hidden="true">🎡</p>';return}
+ const P=pool();if(P&&!P.length){b.innerHTML='<p><b>Сонгосон үсгээр бүтэх зүйл олдсонгүй.</b></p><p>Доороос хэдэн үсэг нэмж сонгоорой.</p>';return}
+ if(!cur){b.innerHTML=`<p style="font-size:1.25rem"><b>${nm()}</b></p><p>Хүрдний голын «Эргүүл» товчийг дараад, гарсныг чанга уншаарай.</p>${ct}`;return}
+ if(cur.o&&!cur.ok){b.innerHTML=`<div class="hdpic" aria-hidden="true">${cur.pic}</div><p class="hdx w">${col(cur.gap)}</p><div class="hdo">${cur.o.map(c=>`<button class="${(cur.bad||[]).includes(c)?"no":""}" ${(cur.bad||[]).includes(c)?"disabled":""}>${c}</button>`).join("")}</div><p class="hdc" role="status">${cur.bad?"Дахиад оролдоорой.":"Аль үсэг дутуу вэ?"}</p>`;
+  b.querySelectorAll(".hdo button").forEach(x=>x.onclick=()=>{const c=x.textContent;if(c===cur.c){cur.ok=1;if(!window.NO_VOICE)sayW(cur.t);read()}else{(cur.bad=cur.bad||[]).push(c);res()}});return}
+ const cls=H.m==="og"?"s":P?"w":"";
+ b.innerHTML=`${cur.pic?`<div class="hdpic" aria-hidden="true">${cur.pic}</div>`:""}<p class="hdx ${cls}" aria-label="${esc(cur.t)}">${H.m==="og"?colS(cur.t):P?colW(cur.t):col(cur.t)}</p><div class="row"><button class="btn alt" data-say="${esc(cur.t)}">🔊 Сонсох</button>${cur.ok?"":'<button class="btn" id="hdok">✅ Уншлаа</button>'}</div>${cur.ok?`<p class="hdc" role="status">Сайн байна! Дахин эргүүлээрэй.</p>`:""}${ct}`;
+ const k=document.getElementById("hdok");if(k)k.onclick=()=>{cur.ok=1;read()}};
+const read=()=>{const n=cnt[H.m]=(cnt[H.m]||0)+1;res();if(n===NEED)give("Уншлагын хүрд: "+nm(),1)};
+const spin=()=>{if(busy)return;const x=pick();if(!x){cur=null;res();return}hush();const w=document.getElementById("hdw"),O=document.getElementById("hdO"),I=document.getElementById("hdI"),B=document.getElementById("hdb"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const to=(a,d,t)=>{const g=(((-t-a)%360)+360)%360;return d>0?a+1080+g:a-1080-(360-g)%360};
+ ao=to(ao,1,H.l.indexOf(x.c)*360/H.l.length);ai=to(ai,-1,VOW.indexOf(x.v)*360/VOW.length);
+ busy=true;B.disabled=true;res();w.classList.add("go");O.getBoundingClientRect();O.style.transform=`rotate(${ao}deg)`;I.style.transform=`rotate(${ai}deg)`;
+ clearTimeout(tm);tm=setTimeout(()=>{busy=false;cur=x;w.classList.remove("go");const b=document.getElementById("hdb");if(b)b.disabled=false;res()},calm?50:2300)};
+const draw=()=>{const a=AP();
+ a.innerHTML=`<a class="back" href="#/abc">‹ Цагаан толгой</a><h1>🎡 Уншлагын хүрд</h1><p class="mut">Юу уншихаа сонгоод хүрдээ эргүүлээрэй. 10 удаа уншвал од авна.</p>
+<div class="hdp"><div class="hdw" id="hdw">${wheel()}<button id="hdb" ${busy?"disabled":""}>Эргүүл</button></div><div class="hdr" id="hdr" aria-live="polite"></div></div>
+<div class="card" style="margin-top:22px"><h3 style="margin:0">Үзсэн үсгүүд</h3><p class="mut" style="margin:0 0 10px">Үзсэн үсгээ дарж сонгоно. Хүрд зөвхөн сонгосон үсгээр эргэнэ.</p><div class="hdk">${CONS.map(c=>`<button data-c="${c}" aria-pressed="${H.l.includes(c)}">${c}</button>`).join("")}</div></div>
+<h3 class="sec">Юу унших вэ?</h3><div class="hdm">${M.map(m=>`<button data-m="${m[0]}" aria-pressed="${m[0]===H.m}"><b class="${m[0]==="og"?"st":""}">${m[0]==="og"?colS(m[2]):m[0]==="ug"?colW(m[2]):col(m[2])}</b><small>${m[1]}</small></button>`).join("")}</div>`;
+ res();document.getElementById("hdb").onclick=spin;
+ const reset=()=>{clearTimeout(tm);busy=false;cur=null;keep()};
+ a.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c,on=H.l.includes(c);if(on&&H.l.length<3)return toast("Дор хаяж хоёр үсэг сонгосон байх хэрэгтэй.");H.l=CONS.filter(k=>k===c?!on:H.l.includes(k));ao=0;reset();draw();a.querySelector(`[data-c="${c}"]`).focus({preventScroll:true})});
+ a.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{H.m=b.dataset.m;reset();draw();a.querySelector(`[data-m="${H.m}"]`).focus({preventScroll:true});document.getElementById("hdw").scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})})};
+const A0=V.abc;V.abc=id=>{if(id==="hurd")return draw();A0(id);const g=AP().querySelector(".abcg");if(g)g.insertAdjacentHTML("beforebegin",'<a class="hdl" href="#/abc/hurd"><span aria-hidden="true">🎡</span><div><b>Уншлагын хүрд</b><small>Хүрдээ эргүүлж үе, үг, өгүүлбэр уншъя</small></div></a>')};
+window.__hurd={syl,WORDS,SENTS,PICS};
+if(/^#\/?abc(\/hurd)?$/.test(location.hash))route(true);
+})();
+</script>
