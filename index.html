@@ -3062,14 +3062,14 @@ const WX="нар сар нас сум ам ном мах мал хэл хөл х
 const SX=["Аав ном уншив.","Эмээ ирлээ.","Нохой ус уув.","Муур сүү уув.","Салхи үлээв.","Намар ирлээ.","Хавар ирлээ.","Ах уул харав.","Аав мал хариулав.","Сараа ном авав.","Эмээ сүү хөөрүүлэв.","Нараа алим авлаа."];
 const plain=w=>!/[яеёюыьъ]/i.test(w);
 const WORDS=[...new Set([...WX,...ABC.flatMap(x=>x.w.split(" "))])].filter(w=>w.length>1&&plain(w)),SENTS=[...new Set([...SX,...ABC.flatMap(x=>x.s)])];
-const M=[["ue","Үе унших","ма"],["urt","Урт үе","маа"],["urvuu","Урвуу үе","ам"],["ug","Үг унших","нохой"],["dutuu","Дутуу үсэг","_ар"],["og","Өгүүлбэр","Аав ном уншив."]];
+const M=[["ue","Үе унших","ма"],["urt","Урт үе","маа"],["hos","Хос эгшигт үе","май"],["urvuu","Урвуу үе","ам"],["ug","Үг унших","нохой"],["dutuu","Дутуу үсэг","_ар"],["og","Өгүүлбэр","Аав ном уншив."]];
 let H={l:[..."мсхврлнш"],m:"ue"};try{const o=JSON.parse(localStorage.getItem(KEYH)||"null");if(o&&Array.isArray(o.l)){const l=CONS.filter(c=>o.l.includes(c));if(l.length>1)H.l=l;if(M.some(m=>m[0]===o.m))H.m=o.m}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEYH,JSON.stringify(H))}catch(e){}};
 let cur=null,cnt={},ao=0,ai=0,busy=false,tm=0,last="";
 const okW=w=>[...w.toLowerCase()].every(c=>!CONS.includes(c)||H.l.includes(c));
 const pool=()=>H.m==="ug"?WORDS.filter(okW):H.m==="dutuu"?PICS.filter(p=>okW(p[0])):H.m==="og"?SENTS.filter(okW):null;
 const pick=()=>{const P=pool();
- if(!P){const L=H.m==="urvuu"&&H.l.some(c=>c!=="б")?H.l.filter(c=>c!=="б"):H.l;let r,n=0;do{const c=rnd(L),v=rnd(VOW),t=H.m==="ue"?c+v:H.m==="urt"?c+v+(v==="и"?"й":v):v+c;r={c,v,t}}while(r.t===last&&++n<20);last=r.t;return r}
+ if(!P){const L=H.m==="urvuu"&&H.l.some(c=>c!=="б")?H.l.filter(c=>c!=="б"):H.l;let r,n=0;do{const c=rnd(L),v=rnd(H.m==="hos"?[..."аэоуү"]:VOW),t=H.m==="ue"?c+v:H.m==="hos"?c+v+"й":H.m==="urt"?c+v+(v==="и"?"й":v):v+c;r={c,v,t}}while(r.t===last&&++n<20);last=r.t;return r}
  if(!P.length)return null;let x,n=0;do x=rnd(P);while(String(x)===last&&++n<20);last=String(x);
  const t=Array.isArray(x)?x[0]:x,low=[...t.toLowerCase()],c=rnd(low.filter(k=>H.l.includes(k))),v=rnd(low.filter(k=>VOW.includes(k)));
  if(H.m!=="dutuu")return{c,v,t};
@@ -3105,5 +3105,54 @@ const draw=()=>{const a=AP();
 const A0=V.abc;V.abc=id=>{if(id==="hurd")return draw();A0(id);const g=AP().querySelector(".abcg");if(g)g.insertAdjacentHTML("beforebegin",'<a class="hdl" href="#/abc/hurd"><span aria-hidden="true">🎡</span><div><b>Уншлагын хүрд</b><small>Хүрдээ эргүүлж үе, үг, өгүүлбэр уншъя</small></div></a>')};
 window.__hurd={syl,WORDS,SENTS,PICS};
 if(/^#\/?abc(\/hurd)?$/.test(location.hash))route(true);
+})();
+</script>
+<style id="kart-css">.hdm button:last-child:nth-child(odd){grid-column:1/-1}.hdl.kl{background:#6a3fc4;box-shadow:0 6px 0 #45248c}.kpk{display:flex;flex-wrap:wrap;gap:8px}.kpk button{min-width:48px;min-height:46px;padding:4px 12px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-weight:900;font-size:1.25rem;line-height:1.1;cursor:pointer}.kpk.t button{font-size:1rem;border-radius:999px}.kpk [aria-pressed=true]{background:#6a3fc4;border-color:#6a3fc4;color:#fff}.kpk+.kpk{margin-top:12px}.kln{margin:14px 0 6px;font-weight:800}.kln:first-child{margin-top:0}
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;margin:8px 0 0}.kc1{position:relative;border:0;background:none;padding:0;cursor:pointer;transition:transform .12s;border-radius:24px}.kc1:hover{transform:scale(1.05) rotate(-2deg)}.kc1 svg,.kdl svg{display:block;width:100%;height:auto;overflow:visible}.kc1 i{position:absolute;right:4px;top:0;font-style:normal;font-size:1.3rem}.ksv text{font-family:var(--sans);font-weight:900;text-anchor:middle;dominant-baseline:central}
+.kh{display:inline-block;margin:22px 0 4px;padding:5px 16px;border-radius:999px;font-weight:900;font-size:1.1rem}.kh.b{background:#ffdf7a;color:#4b3500}.kh.u{background:#1b7a4c;color:#fff}.kh.h{background:#6a3fc4;color:#fff}
+.kdl{border:0;border-radius:28px;padding:18px;width:min(94vw,520px);max-height:94vh;background:#fff;color:#17212b;text-align:center;box-sizing:border-box}.kdl::backdrop{background:rgba(20,26,50,.72)}.kdl .ksv{width:min(78vw,380px,56vh);margin:4px auto 10px}.kdl p{margin:0 0 10px;font-weight:800}.kdt{display:flex;justify-content:space-between;align-items:center;font-weight:800}.kdt button{border:0;background:#edf1f7;color:#17212b;border-radius:50%;width:44px;height:44px;font-size:1.2rem;font-weight:900;cursor:pointer}.kdn{display:flex;gap:10px;justify-content:center;align-items:center}.kdn .ar{border:0;border-radius:50%;width:54px;height:54px;background:#6a3fc4;color:#fff;font-size:1.7rem;font-weight:900;line-height:1;cursor:pointer}.kdn .ar:disabled{opacity:.3;cursor:default}
+@media(max-width:480px){.kg{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}@media(prefers-reduced-motion:reduce){.kc1{transition:none}}
+@media print{body.kpr>*:not(#app){display:none!important}body.kpr #app>*:not(.kpz){display:none!important}body.kpr #app{padding:0;max-width:none}body.kpr{background:#fff!important}body.kpr .kg{grid-template-columns:repeat(4,1fr);gap:8mm}body.kpr .kc1{break-inside:avoid}body.kpr .kc1 i{display:none}body.kpr .kh{break-after:avoid;margin:4mm 0 2mm}body.kpr *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+<script>
+/* ===== Үеийн картууд: богино, урт, хос эгшиг × 20 гийгүүлэгч (Цагаан толгой → #/abc/kart) ===== */
+(()=>{
+const AP=()=>document.getElementById("app"),CONS=[..."бвгджзклмнпрстфхцчшщ"];
+const TY={b:["Богино эгшиг","#fff0b8","#d98e00",["а","э","и","о","у","ө","ү"]],u:["Урт эгшиг","#d6f5e1","#1b8a55",["аа","ээ","ий","оо","уу","өө","үү"]],h:["Хос эгшиг","#ebe0ff","#7a4fd0",["ай","эй","ой","уй","үй"]]};
+/* Эгшиг бүр өөрийн хэлбэртэй: а дугуй, э цэцэг, и байшин, о зүрх, у үүл, ө од, ү зургаан өнцөгт */
+const poly=(n,r1,r0,o)=>Array.from({length:r0?n*2:n},(_,i)=>{const r=r0&&i%2?r0:r1,a=(i*360/(r0?n*2:n)+(o||0)-90)*Math.PI/180;return(50+r*Math.cos(a)).toFixed(1)+","+(50+r*Math.sin(a)).toFixed(1)}).join(" ");
+const petals=(n,d,r)=>{const P=Array.from({length:n},(_,i)=>{const a=(i*360/n-90)*Math.PI/180;return[50+d*Math.cos(a),50+d*Math.sin(a)]});return P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}"/>`).join("")};
+const SH={"а":['<circle cx="50" cy="50" r="43"/>',50],"э":["F"+petals(8,30,14)+'<circle cx="50" cy="50" r="31"/>',50],"и":['<path d="M50 6L94 40H86V92H14V40H6Z"/>',62],"о":['<path d="M50 93C20 72 5 55 5 34C5 17 17 7 30 7C39 7 46 12 50 20C54 12 61 7 70 7C83 7 95 17 95 34C95 55 80 72 50 93Z"/>',43],"у":["F"+'<circle cx="24" cy="58" r="20"/><circle cx="39" cy="35" r="21"/><circle cx="64" cy="36" r="20"/><circle cx="78" cy="58" r="19"/><rect x="22" y="44" width="58" height="34" rx="12"/>',55],"ө":[`<polygon points="${poly(5,50,34)}"/>`,52],"ү":[`<polygon points="${poly(6,48)}"/>`,50]};
+const card=(c,v,t,o)=>{const[,f,s]=TY[t],[sh,y]=SH[v[0]],F=sh[0]==="F",b=F?sh.slice(1):sh,tx=o?v+c:c+v,n=tx.length,V=`<tspan fill="#c4162a">${v}</tspan>`,C=`<tspan fill="#134fb5">${c}</tspan>`;
+ /* олон хэсэгт хэлбэр: эхлээд хүрээтэй, дараа нь дүүргэлтийг дээр нь зурна */
+ return`<svg class="ksv" viewBox="0 0 100 100" aria-hidden="true"><g fill="${F?s:f}" stroke="${s}" stroke-width="${F?5:4}" stroke-linejoin="round">${b}</g>${F?`<g fill="${f}">${b}</g>`:""}<text x="50" y="${y}" font-size="${n>2?25:33}">${o?V+C:C+V}</text></svg>`};
+let K={by:"c",c:"м",v:"а",t:"",o:0},mix=null,read=new Set(),given=new Set();
+const typeOf=v=>Object.keys(TY).find(t=>TY[t][3].includes(v)),txt=x=>K.o?x.v+x.c:x.c+x.v;
+const list=()=>{const ts=K.t?[K.t]:Object.keys(TY);
+ if(K.by==="v")return CONS.map(c=>({c,v:K.v,t:typeOf(K.v)}));
+ if(K.by==="c")return ts.flatMap(t=>TY[t][3].map(v=>({c:K.c,v,t})));
+ if(!mix)mix=shuf(ts.flatMap(t=>TY[t][3].flatMap(v=>CONS.map(c=>({c,v,t}))))).slice(0,20);return mix};
+const btn=(k,v,l,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
+const draw=()=>{const a=AP(),L=list(),cd=(x,i)=>`<button class="kc1" data-i="${i}" aria-label="${txt(x)}">${card(x.c,x.v,x.t,K.o)}${read.has(txt(x))?"<i>✅</i>":""}</button>`;
+ let i=0;const grp=K.by==="c"?Object.keys(TY).map(t=>{const G=L.filter(x=>x.t===t);return G.length?`<div class="kh ${t}">${TY[t][0]}</div><div class="kg">${G.map(x=>cd(x,i++)).join("")}</div>`:""}).join(""):`<div class="kg" style="margin-top:20px">${L.map(cd).join("")}</div>`;
+ a.innerHTML=`<a class="back" href="#/abc">‹ Цагаан толгой</a><h1>🃏 Үеийн картууд</h1><p class="mut">Богино, урт, хос эгшгийг бүх гийгүүлэгчтэй холбож уншина. Карт дээр дарвал томорно. Нэг үсгийн 19 картыг бүгдийг уншвал од авна.</p>
+<div class="card"><div class="kpk t">${btn("by","c","🔤 Үсгээр",K.by==="c")}${btn("by","v","🔴 Эгшгээр",K.by==="v")}${btn("by","m","🎲 Холимог",K.by==="m")}</div>
+${K.by==="c"?`<p class="kln">Гийгүүлэгч</p><div class="kpk">${CONS.map(c=>btn("c",c,c,K.c===c)).join("")}</div>`:K.by==="v"?Object.keys(TY).map(t=>`<p class="kln">${TY[t][0]}</p><div class="kpk">${TY[t][3].map(v=>btn("v",v,v,K.v===v)).join("")}</div>`).join(""):""}
+${K.by!=="v"?`<p class="kln">Эгшиг</p><div class="kpk t">${btn("t","","Бүгд",!K.t)}${Object.keys(TY).map(t=>btn("t",t,TY[t][0].split(" ")[0],K.t===t)).join("")}</div>`:""}
+<p class="kln">Үеийн хэлбэр</p><div class="kpk t">${btn("o","0","ма, маа, май",!K.o)}${btn("o","1","ам, аам, айм",!!K.o)}</div></div>
+<div class="row"><button class="btn" id="kgo">▶ Нэг нэгээр унших</button>${K.by==="m"?'<button class="btn alt" id="kmx">🎲 Дахин холих</button>':""}<button class="btn alt" id="kpt">🖨️ Хэвлэх</button></div>
+<div class="kpz">${grp}</div><dialog class="kdl" aria-label="Үеийн карт"></dialog>`;
+ [["by",v=>{K.by=v;mix=null}],["c",v=>K.c=v],["v",v=>K.v=v],["t",v=>{K.t=v;mix=null}],["o",v=>K.o=+v]].forEach(([k,f])=>a.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>{const v=b.dataset[k];f(v);draw();const n=a.querySelector(`[data-${k}="${v}"]`);n&&n.focus({preventScroll:true})}));
+ a.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>open(+b.dataset.i));
+ document.getElementById("kgo").onclick=()=>open(0);const m=document.getElementById("kmx");if(m)m.onclick=()=>{mix=null;draw()};
+ document.getElementById("kpt").onclick=()=>{document.body.classList.add("kpr");addEventListener("afterprint",()=>document.body.classList.remove("kpr"),{once:true});print()}};
+const star=()=>{if(K.by!=="c")return;const all=Object.values(TY).flatMap(t=>t[3]).every(v=>read.has(K.o?v+K.c:K.c+v));if(all&&!given.has(K.c)){given.add(K.c);give("Үеийн карт: "+K.c.toUpperCase(),1);toast("🎉 «"+K.c.toUpperCase()+"» үсгийн бүх картыг уншлаа!")}};
+const open=i=>{const L=list(),d=AP().querySelector(".kdl");
+ const show=()=>{const x=L[i],T=txt(x),ok=read.has(T);d.innerHTML=`<div class="kdt"><span>${i+1} / ${L.length}</span><button id="kx" aria-label="Хаах">✕</button></div><div role="img" aria-label="${T}">${card(x.c,x.v,x.t,K.o)}</div><p>${TY[x.t][0]}${ok?" · ✅ уншсан":""}</p><div class="kdn"><button class="ar" id="kp" aria-label="Өмнөх" ${i?"":"disabled"}>‹</button><button class="btn" id="kok">✅ Уншлаа</button><button class="ar" id="kn" aria-label="Дараах" ${i<L.length-1?"":"disabled"}>›</button></div>`;
+  const q=s=>d.querySelector(s);q("#kx").onclick=()=>d.close();q("#kp").onclick=()=>go(-1);q("#kn").onclick=()=>go(1);q("#kok").onclick=()=>{read.add(T);star();if(i<L.length-1)go(1);else d.close()};q("#kok").focus({preventScroll:true})};
+ const go=n=>{if(L[i+n]){i+=n;show()}};
+ d.onkeydown=e=>{if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)};d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>{if(/^#\/?abc\/kart/.test(location.hash)){const y=scrollY;draw();scrollTo(0,y)}};
+ show();d.showModal()};
+const A0=V.abc;V.abc=id=>{if(id==="kart"){const o=AP().querySelector(".kdl[open]");return o?undefined:draw()}A0(id);const h=AP().querySelector(".hdl");if(h)h.insertAdjacentHTML("afterend",'<a class="hdl kl" href="#/abc/kart"><span aria-hidden="true">🃏</span><div><b>Үеийн картууд</b><small>Богино, урт, хос эгшгийг бүх үсэгтэй холбож уншъя</small></div></a>')};
+if(/^#\/?abc(\/kart)?$/.test(location.hash))route(true);
 })();
 </script>
